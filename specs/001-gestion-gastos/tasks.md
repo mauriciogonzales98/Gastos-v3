@@ -254,18 +254,18 @@ darla de baja, verificando en cada paso el formulario, el listado y el dashboard
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T104 [P] [US5] Test de creación de categoría propia y de su visibilidad solo para su dueño en `backend/GestionGastos.Api.Tests/Integracion/CategoriaCrearTests.cs` — AC-12
-- [ ] T105 [P] [US5] Test de que renombrar se refleja en los movimientos ya registrados, en el listado y en el dashboard, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaRenombrarTests.cs` — AC-13
-- [ ] T106 [P] [US5] Test de baja lógica: deja de ofrecerse, pero los movimientos conservan su nombre y siguen sumando en el total por categoría, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaBajaTests.cs` — AC-14, FR-009
-- [ ] T107 [P] [US5] Test de que `PUT` y `DELETE` sobre una categoría predefinida se rechazan y la dejan sin cambios, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaDelSistemaTests.cs` — AC-11, FR-006
-- [ ] T108 [P] [US5] **Test de aislamiento (Principio I)** de `PUT` y `DELETE` sobre una categoría de otro usuario: 404 y categoría ajena intacta, en `backend/GestionGastos.Api.Tests/Aislamiento/CategoriaAjenaTests.cs` — FR-004, US1 escenario 8, SC-005
-- [ ] T109 [P] [US5] Test de nombre duplicado: rechazado dentro del mismo usuario y tipo, permitido entre usuarios distintos, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaNombreDuplicadoTests.cs`
+- [X] T104 [P] [US5] Test de creación de categoría propia y de su visibilidad solo para su dueño en `backend/GestionGastos.Api.Tests/Integracion/CategoriaCrearTests.cs` — AC-12
+- [X] T105 [P] [US5] Test de que renombrar se refleja en los movimientos ya registrados, en el listado y en el dashboard, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaRenombrarTests.cs` — AC-13
+- [X] T106 [P] [US5] Test de baja lógica: deja de ofrecerse, pero los movimientos conservan su nombre y siguen sumando en el total por categoría, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaBajaTests.cs` — AC-14, FR-009
+- [X] T107 [P] [US5] Test de que `PUT` y `DELETE` sobre una categoría predefinida se rechazan y la dejan sin cambios, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaDelSistemaTests.cs` — AC-11, FR-006
+- [X] T108 [P] [US5] **Test de aislamiento (Principio I)** de `PUT` y `DELETE` sobre una categoría de otro usuario: 404 y categoría ajena intacta, en `backend/GestionGastos.Api.Tests/Aislamiento/CategoriaAjenaTests.cs` — FR-004, US1 escenario 8, SC-005
+- [X] T109 [P] [US5] Test de nombre duplicado: rechazado dentro del mismo usuario y tipo, permitido entre usuarios distintos, en `backend/GestionGastos.Api.Tests/Integracion/CategoriaNombreDuplicadoTests.cs`
 
 ### Implementation for User Story 5
 
-- [ ] T110 [US5] Implementar `POST /api/categorias` con validación de nombre y unicidad por `(UsuarioId, Tipo, Nombre)` en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-007
-- [ ] T111 [US5] Implementar `PUT /api/categorias/{id}`, rechazando las del sistema con 403 y las ajenas con 404, en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-008, AC-11
-- [ ] T112 [US5] Implementar `DELETE /api/categorias/{id}` como baja lógica (`Activa = false`, sin borrar la fila) en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-009, AC-14
+- [X] T110 [US5] Implementar `POST /api/categorias` con validación de nombre y unicidad por `(UsuarioId, Tipo, Nombre)` en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-007
+- [X] T111 [US5] Implementar `PUT /api/categorias/{id}`, rechazando las del sistema con 403 y las ajenas con 404, en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-008, AC-11
+- [X] T112 [US5] Implementar `DELETE /api/categorias/{id}` como baja lógica (`Activa = false`, sin borrar la fila) en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-009, AC-14
 - [ ] T113 [P] [US5] Implementar la pantalla de gestión de categorías, listando solo las activas y distinguiendo las predefinidas como no editables, en `frontend/src/paginas/Categorias.tsx` — AC-11, AC-12
 - [ ] T114 [US5] Reutilizar el diálogo de confirmación explícita para la baja de categoría en `frontend/src/paginas/Categorias.tsx` — FR-046
 - [ ] T115 [P] [US5] Tests Vitest de la pantalla de categorías (crear, renombrar, baja con confirmación, predefinidas bloqueadas) en `frontend/src/tests/Categorias.test.tsx`

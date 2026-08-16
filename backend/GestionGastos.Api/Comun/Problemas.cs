@@ -19,6 +19,17 @@ public static class Problemas
         TypedResults.NotFound(new ProblemDetailsSimple(
             "No encontrado", 404, "El recurso no existe."));
 
+    /// <summary>
+    /// Prohibido por lo que el recurso **es**, no por de quién es. Se usa solo para las
+    /// categorías del sistema (AC-11): un recurso ajeno nunca llega acá, porque el filtro
+    /// global lo vuelve invisible y termina en NoEncontrado().
+    /// </summary>
+    public static JsonHttpResult<ProblemDetailsSimple> Prohibido(string detalle) =>
+        TypedResults.Json(
+            new ProblemDetailsSimple("Operación no permitida", 403, detalle),
+            statusCode: 403,
+            contentType: "application/problem+json");
+
     public static BadRequest<ProblemDetailsSimple> Validacion(string detalle) =>
         TypedResults.BadRequest(new ProblemDetailsSimple(
             "Datos inválidos", 400, detalle));
