@@ -135,7 +135,7 @@ describe('MovimientoFormulario', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('El monto debe ser mayor a cero.');
   });
 
-  it('no envía si falta la categoría (AC-40)', async () => {
+  it('no envía si falta la categoría, y lo dice (AC-40, FR-022)', async () => {
     simularCatalogos();
     const usuario = userEvent.setup();
     montar(<MovimientoFormulario />);
@@ -145,6 +145,9 @@ describe('MovimientoFormulario', () => {
     await usuario.click(screen.getByRole('button', { name: /guardar/i }));
 
     expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
+    // No alcanza con que no envíe: tiene que decir por qué. Sin esta línea, un formulario
+    // que se queda mudo pasaba el test.
+    expect(screen.getByRole('alert')).toHaveTextContent(/categoría/i);
   });
 
   it('marca la nota de más de 120 caracteres y no envía (AC-52)', async () => {
@@ -169,5 +172,44 @@ describe('MovimientoFormulario', () => {
 
     expect(screen.getByRole('option', { name: 'Peso argentino' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Dólar estadounidense' })).toBeInTheDocument();
+  });
+});
+
+describe('MovimientoFormulario — motivo del rechazo en el cliente (FR-022, FR-052)', () => {
+  it('con el monto vacío indica el motivo junto al campo', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(screen.getByLabelText('Monto')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent(/monto/i);
+  });
+
+  it('sin categoría indica el motivo junto al selector (AC-40)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '500');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(screen.getByLabelText('Categoría')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent(/categoría/i);
+  });
+
+  it('con monto y categoría inválidos a la vez, indica ambos motivos (FR-052)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
   });
 });

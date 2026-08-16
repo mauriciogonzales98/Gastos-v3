@@ -57,10 +57,15 @@ export default function MovimientoFormulario() {
       // nota; tipo, fecha, moneda y categoría conservan lo último usado, que es lo que hace
       // barata la carga sucesiva (SC-004).
       setConfirmacion('Movimiento guardado.');
+      setMotivos({});
       setMonto('');
       setNota('');
     },
   });
+
+  // Motivos de rechazo por campo. Se calculan al enviar y no mientras se tipea, para no
+  // marcar en rojo un campo que la persona todavía está completando.
+  const [motivos, setMotivos] = useState<{ monto?: string; categoria?: string }>({});
 
   const notaLarga = nota.trim().length > LARGO_MAXIMO_NOTA;
   const cargando = monedas.isPending || categorias.isPending;
@@ -69,12 +74,30 @@ export default function MovimientoFormulario() {
     evento.preventDefault();
     setConfirmacion('');
 
+    // El enmascarado garantiza que solo entren dígitos y una coma, pero no que haya algo
+    // escrito ni que sea mayor a cero: eso se valida acá. El servidor sigue siendo la
+    // autoridad (FR-017); esto solo evita un viaje y explica el motivo en el acto.
     const montoDeApi = aDecimalDeApi(monto);
-    if (!montoDeApi || categoriaId === '' || notaLarga) return;
+    const nuevos: { monto?: string; categoria?: string } = {};
+
+    if (!montoDeApi) {
+      nuevos.monto = 'Ingresá el monto.';
+    } else if (Number(montoDeApi) <= 0) {
+      nuevos.monto = 'El monto debe ser mayor a cero.';
+    }
+
+    if (categoriaId === '') {
+      nuevos.categoria = 'Elegí una categoría.';
+    }
+
+    setMotivos(nuevos);
+
+    // FR-052: cuando varios campos son inválidos a la vez, se indica el motivo de cada uno.
+    if (nuevos.monto || nuevos.categoria || notaLarga) return;
 
     guardar.mutate({
       tipo,
-      monto: montoDeApi,
+      monto: montoDeApi!,
       monedaCodigo,
       categoriaId,
       fecha,
@@ -104,12 +127,24 @@ export default function MovimientoFormulario() {
           ))}
         </fieldset>
 
-        <CampoDeMonto valor={monto} alCambiar={setMonto} decimales={decimales} />
+        <CampoDeMonto
+          valor={monto}
+          alCambiar={(v) => {
+            setMonto(v);
+            if (motivos.monto) setMotivos((m) => ({ ...m, monto: undefined }));
+          }}
+          decimales={decimales}
+          error={motivos.monto}
+        />
 
         <SelectorCategoria
           categorias={categorias.data ?? []}
           valor={categoriaId}
-          alCambiar={setCategoriaId}
+          alCambiar={(id) => {
+            setCategoriaId(id);
+            if (motivos.categoria) setMotivos((m) => ({ ...m, categoria: undefined }));
+          }}
+          error={motivos.categoria}
         />
 
         <SelectorMoneda
