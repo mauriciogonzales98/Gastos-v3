@@ -1,5 +1,6 @@
 using GestionGastos.Api.Datos;
 using GestionGastos.Api.Features.Auth;
+using GestionGastos.Api.Features.Monedas;
 using GestionGastos.Api.Features.Salud;
 using GestionGastos.Api.Seguridad;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -98,6 +99,7 @@ app.UseAuthorization();
 // Cada archivo de Features/ expone su propio Map…Endpoints() y se registra acá.
 app.MapSaludEndpoints();
 app.MapAuthEndpoints();
+app.MapMonedasEndpoints();
 
 app.Run();
 
