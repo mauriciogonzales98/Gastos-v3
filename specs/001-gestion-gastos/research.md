@@ -202,6 +202,21 @@ frontend, y es lo que hace alcanzables SC-001 y SC-002. Agrupar por moneda en la
 no por categoría sola, es lo que garantiza estructuralmente SC-007: no existe una suma que
 mezcle monedas porque la moneda es parte de la clave de agrupación.
 
+**Verificado con EXPLAIN el 2026-08-16 (T119)**: el índice original
+`(UsuarioId, Fecha, MonedaCodigo, Tipo)` **no se usaba**: MySQL elegía escaneo completo de
+tabla (`type: ALL`, `key: NULL`). El orden era el problema. `Fecha` se compara por rango y
+`Tipo` por igualdad, y un rango corta el uso de las columnas que vengan después, así que el
+filtro por tipo quedaba fuera del índice; además `CategoriaId` y `Monto` no estaban, con lo
+que el `GROUP BY` y el `SUM` obligaban a leer la tabla.
+
+Se reemplazó por `(UsuarioId, Tipo, Fecha, CategoriaId, MonedaCodigo, Monto)`: igualdades
+primero, rango después, y las columnas de agrupación y suma adentro. Las dos agregaciones
+pasaron a `range`/`ref` con `Using index` —índice cubridor, sin acceso a filas— y el p95 del
+dashboard con 10 000 movimientos bajó de 41,8 ms a 26,6 ms.
+
+Con 10 000 filas la diferencia no compromete SC-002, que tiene 4 s de presupuesto. Se
+corrigió igual porque el escaneo completo crece con la tabla y el índice no.
+
 **Alternativas consideradas**:
 
 - *Traer los movimientos filtrados y sumar en C# o en React*: prohibido por el Principio V,

@@ -232,7 +232,7 @@ namespace GestionGastos.Api.Datos.Migrations
                         .IsDescending(false, true, true)
                         .HasDatabaseName("IX_Movimientos_Listado");
 
-                    b.HasIndex("UsuarioId", "Fecha", "MonedaCodigo", "Tipo")
+                    b.HasIndex("UsuarioId", "Tipo", "Fecha", "CategoriaId", "MonedaCodigo", "Monto")
                         .HasDatabaseName("IX_Movimientos_Dashboard");
 
                     b.ToTable("Movimientos", (string)null);

@@ -278,13 +278,13 @@ darla de baja, verificando en cada paso el formulario, el listado y el dashboard
 
 **Purpose**: rendimiento, accesibilidad y cierre de las puertas de calidad de la constitución.
 
-- [ ] T116 [P] Implementar el sembrador de datos de rendimiento (1000 y 10 000 movimientos en dos monedas) en `backend/GestionGastos.Api.Tests/Rendimiento/SembradorDeDatos.cs`
-- [ ] T117 Medir el p95 del dashboard sobre 100 ejecuciones con 1000 y con 10 000 movimientos en `backend/GestionGastos.Api.Tests/Rendimiento/DashboardRendimientoTests.cs` — SC-001, SC-002
-- [ ] T118 Medir el p95 del guardado de un movimiento sobre 100 ejecuciones en `backend/GestionGastos.Api.Tests/Rendimiento/GuardadoRendimientoTests.cs` — SC-003
-- [ ] T119 [P] Verificar con `EXPLAIN` que el listado y las agregaciones usan los índices de T019, y registrar el resultado en `specs/001-gestion-gastos/research.md` (sección D-07/D-08)
+- [X] T116 [P] Implementar el sembrador de datos de rendimiento (1000 y 10 000 movimientos en dos monedas) en `backend/GestionGastos.Api.Tests/Rendimiento/SembradorDeDatos.cs`
+- [X] T117 Medir el p95 del dashboard sobre 100 ejecuciones con 1000 y con 10 000 movimientos en `backend/GestionGastos.Api.Tests/Rendimiento/DashboardRendimientoTests.cs` — SC-001, SC-002
+- [X] T118 Medir el p95 del guardado de un movimiento sobre 100 ejecuciones en `backend/GestionGastos.Api.Tests/Rendimiento/GuardadoRendimientoTests.cs` — SC-003
+- [X] T119 [P] Verificar con `EXPLAIN` que el listado y las agregaciones usan los índices de T019, y registrar el resultado en `specs/001-gestion-gastos/research.md` (sección D-07/D-08)
 - [ ] T120 [P] Implementar la purga de sesiones vencidas apoyada en el índice de `ExpiraEn` en `backend/GestionGastos.Api/Seguridad/AlmacenDeSesiones.cs` — FR-036
 - [ ] T130 [P] Implementar los indicadores de espera del listado y del dashboard, y el tratamiento de fallas de comunicación con opción de reintentar, distinguibles de un período sin resultados, en `frontend/src/componentes/EstadoDeCarga.tsx` y los hooks de `frontend/src/api/` — FR-054
-- [ ] T131 [P] Test de agregación en el extremo superior: 10 000 movimientos de monto máximo en una misma categoría y moneda, verificando que el total no desborda ni pierde precisión, en `backend/GestionGastos.Api.Tests/Rendimiento/AgregacionExtremaTests.cs` — FR-057
+- [X] T131 [P] Test de agregación en el extremo superior: 10 000 movimientos de monto máximo en una misma categoría y moneda, verificando que el total no desborda ni pierde precisión, en `backend/GestionGastos.Api.Tests/Rendimiento/AgregacionExtremaTests.cs` — FR-057
 - [ ] T134 [P] Verificar en ancho de teléfono (360 px) que el formulario de carga se completa sin desplazamiento horizontal y que el listado sigue siendo consultable, ajustando `frontend/src/estilos/tokens.css` y las páginas involucradas — FR-065
 - [ ] T121 [P] Auditar el contraste AA de texto y componentes en `frontend/src/estilos/tokens.css` y corregir lo que no llegue a 4.5:1 / 3:1, y verificar que el documento declara `lang="es"` y que todo mensaje visible está en español — FR-048, FR-058
 - [ ] T122 [P] Recorrer con teclado el listado, el dashboard y la gestión de categorías verificando foco visible y etiquetas, ajustando `frontend/src/componentes/Layout.tsx` — FR-048

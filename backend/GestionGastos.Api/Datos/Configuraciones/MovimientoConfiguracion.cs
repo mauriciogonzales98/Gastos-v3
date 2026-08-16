@@ -50,7 +50,16 @@ public class MovimientoConfiguracion : IEntityTypeConfiguration<Movimiento>
             .HasDatabaseName("IX_Movimientos_Listado");
 
         // Agregaciones del dashboard (FR-028, FR-029, D-08).
-        e.HasIndex(m => new { m.UsuarioId, m.Fecha, m.MonedaCodigo, m.Tipo })
+        //
+        // El orden importa y no es el intuitivo: `Tipo` va antes que `Fecha` porque se
+        // compara por igualdad y `Fecha` por rango, y un rango corta el uso de las columnas
+        // que vengan después. `CategoriaId`, `MonedaCodigo` y `Monto` están adentro para que
+        // el índice cubra el GROUP BY y el SUM sin tocar la tabla.
+        //
+        // Verificado con EXPLAIN (T119): con el índice anterior —(UsuarioId, Fecha,
+        // MonedaCodigo, Tipo)— MySQL elegía escaneo completo de tabla; con este usa `range`
+        // e `index`, sin acceso a filas.
+        e.HasIndex(m => new { m.UsuarioId, m.Tipo, m.Fecha, m.CategoriaId, m.MonedaCodigo, m.Monto })
             .HasDatabaseName("IX_Movimientos_Dashboard");
 
         e.HasIndex(m => m.CategoriaId).HasDatabaseName("IX_Movimientos_CategoriaId");
