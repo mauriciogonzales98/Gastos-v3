@@ -26,20 +26,26 @@ export default function Categorias() {
     <>
       <h1>Categorías</h1>
 
-      <fieldset>
-        <legend>Tipo</legend>
-        {(['gasto', 'ingreso'] as const).map((t) => (
-          <label key={t} className="opcion-tipo">
-            <input
-              type="radio"
-              name="tipo"
-              checked={tipo === t}
-              onChange={() => setTipo(t)}
-            />{' '}
-            {t === 'gasto' ? 'Gastos' : 'Ingresos'}
-          </label>
-        ))}
-      </fieldset>
+      <section className="panel">
+        {/* Mismo selector de pastillas que el formulario de movimientos, para que la misma
+            elección no se vea de dos formas distintas según la pantalla. */}
+        <div className="campo">
+          <span className="campo__etiqueta" id="etiqueta-tipo">
+            Tipo
+          </span>
+          <div className="selector-tipo" role="group" aria-labelledby="etiqueta-tipo">
+            {(['gasto', 'ingreso'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tipo === t}
+                onClick={() => setTipo(t)}
+              >
+                {t === 'gasto' ? 'Gastos' : 'Ingresos'}
+              </button>
+            ))}
+          </div>
+        </div>
 
       <form
         onSubmit={(e) => {
@@ -59,6 +65,7 @@ export default function Categorias() {
           {crear.isPending ? 'Creando…' : 'Crear categoría'}
         </button>
       </form>
+      </section>
 
       {aDarDeBaja && (
         <ConfirmarEliminacion
@@ -83,6 +90,8 @@ export default function Categorias() {
       )}
 
       {categorias.data && (
+        <section className="panel">
+        <div className="tabla-desplazable">
         <table>
           <caption>Categorías de {tipo === 'gasto' ? 'gastos' : 'ingresos'}</caption>
           <thead>
@@ -120,6 +129,7 @@ export default function Categorias() {
                     <>
                       <button
                         type="button"
+                        className="boton--chico"
                         disabled={renombrar.isPending || !editando.nombre.trim()}
                         onClick={() =>
                           renombrar.mutate(
@@ -130,7 +140,7 @@ export default function Categorias() {
                       >
                         Guardar
                       </button>{' '}
-                      <button type="button" onClick={() => setEditando(null)}>
+                      <button type="button" className="boton--chico" onClick={() => setEditando(null)}>
                         Cancelar
                       </button>
                     </>
@@ -138,11 +148,12 @@ export default function Categorias() {
                     <>
                       <button
                         type="button"
+                        className="boton--chico"
                         onClick={() => setEditando({ id: c.id, nombre: c.nombre })}
                       >
                         Renombrar
                       </button>{' '}
-                      <button type="button" onClick={() => setADarDeBaja(c)}>
+                      <button type="button" className="boton--chico" onClick={() => setADarDeBaja(c)}>
                         Dar de baja
                       </button>
                     </>
@@ -152,6 +163,8 @@ export default function Categorias() {
             ))}
           </tbody>
         </table>
+        </div>
+        </section>
       )}
 
       {renombrar.isError && <p role="alert">{renombrar.error.message}</p>}

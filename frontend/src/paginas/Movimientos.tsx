@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useMonedas, useCategorias } from '../api/catalogos';
 import { useMovimientos, useEliminarMovimiento, type Filtros } from '../api/movimientos';
 import { formatearMonto, formatearConMoneda } from '../comun/formatoDeMonto';
+import { mesActual } from '../comun/mesActual';
 import ConfirmarEliminacion from '../componentes/ConfirmarEliminacion';
 import Paginacion from '../componentes/Paginacion';
 
@@ -12,11 +13,15 @@ function fechaCorta(iso: string): string {
   return `${dia}/${mes}/${anio}`;
 }
 
-/** Filtros por defecto: mes actual, todas las categorías, todas las monedas (FR-025, AC-25). */
-const FILTROS_INICIALES: Filtros = { pagina: 1 };
+/**
+ * Filtros por defecto: mes actual, todas las categorías, todas las monedas (FR-025, AC-25).
+ * Las fechas vienen visibles en vez de vacías: el listado ya sale filtrado por el mes, y
+ * dejar los campos en blanco escondía cuál era el período mostrado.
+ */
+const filtrosIniciales = (): Filtros => ({ ...mesActual(), pagina: 1 });
 
 export default function Movimientos() {
-  const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIALES);
+  const [filtros, setFiltros] = useState<Filtros>(filtrosIniciales);
   const [aEliminar, setAEliminar] = useState<number | null>(null);
 
   const monedas = useMonedas();
@@ -33,9 +38,12 @@ export default function Movimientos() {
     setFiltros((previos) => ({ ...previos, ...cambio, pagina: 1 }));
   }
 
+  // "Limpiar filtros" aparece solo si algo difiere del estado por defecto (FR-064). Con las
+  // fechas precargadas, el mes actual ya no cuenta como filtro puesto.
+  const porDefecto = filtrosIniciales();
   const hayFiltros =
-    filtros.desde !== undefined ||
-    filtros.hasta !== undefined ||
+    filtros.desde !== porDefecto.desde ||
+    filtros.hasta !== porDefecto.hasta ||
     filtros.categoriaId !== undefined ||
     filtros.monedaCodigo !== undefined;
 
@@ -100,7 +108,7 @@ export default function Movimientos() {
         </label>{' '}
         {/* FR-064: solo aparece cuando hay algo que limpiar. */}
         {hayFiltros && (
-          <button type="button" onClick={() => setFiltros(FILTROS_INICIALES)}>
+          <button type="button" className="boton--chico" onClick={() => setFiltros(filtrosIniciales())}>
             Limpiar filtros
           </button>
         )}

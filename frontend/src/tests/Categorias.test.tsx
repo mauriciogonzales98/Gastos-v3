@@ -73,7 +73,7 @@ describe('Categorias', () => {
     montar(<Categorias />);
     await screen.findByRole('table');
 
-    await usuario.click(screen.getByRole('radio', { name: 'Ingresos' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ingresos' }));
 
     expect(await screen.findByText('Sueldo')).toBeInTheDocument();
     expect(screen.queryByText('Mascotas')).not.toBeInTheDocument();

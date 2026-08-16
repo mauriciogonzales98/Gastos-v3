@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 import { useMonedas, type Moneda } from '../api/catalogos';
 import { useDashboard, type FiltrosDashboard, type TotalPorCategoria } from '../api/dashboard';
 import { formatearMonto } from '../comun/formatoDeMonto';
+import { mesActual } from '../comun/mesActual';
 
 /**
  * Pantalla "Resumen": gastos por categoría y balance por moneda, con filtros propios,
@@ -23,7 +24,9 @@ import { formatearMonto } from '../comun/formatoDeMonto';
 const COLORES = ['#7aa2ff', '#6ee7a8', '#ffb86b', '#c792ea', '#ff8a80', '#5ad1e6', '#f2d16b'];
 
 export default function Resumen() {
-  const [filtros, setFiltros] = useState<FiltrosDashboard>({});
+  // Mismo criterio que el listado: el período se ve, en vez de estar implícito.
+  // Los filtros del Resumen son independientes de los del listado (supuesto de la spec).
+  const [filtros, setFiltros] = useState<FiltrosDashboard>(mesActual);
   const monedas = useMonedas();
   const dashboard = useDashboard(filtros);
 

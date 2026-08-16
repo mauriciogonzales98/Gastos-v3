@@ -18,16 +18,26 @@ export default function Paginacion({
   const hasta = Math.min(pagina * tamanoPagina, total);
 
   return (
-    <nav aria-label="Paginación" className="acciones">
-      <button type="button" onClick={() => alCambiar(pagina - 1)} disabled={pagina <= 1}>
-        Anterior
-      </button>
-      <span aria-live="polite">
+    <nav aria-label="Paginación" className="paginacion">
+      <span aria-live="polite" className="paginacion__estado">
         {total === 0
           ? 'Sin movimientos'
           : `${desde}–${hasta} de ${total} movimiento${total === 1 ? '' : 's'}`}
       </span>
-      <button type="button" onClick={() => alCambiar(pagina + 1)} disabled={pagina >= ultima}>
+      <button
+        type="button"
+        className="boton--chico"
+        onClick={() => alCambiar(pagina - 1)}
+        disabled={pagina <= 1}
+      >
+        Anterior
+      </button>
+      <button
+        type="button"
+        className="boton--chico"
+        onClick={() => alCambiar(pagina + 1)}
+        disabled={pagina >= ultima}
+      >
         Siguiente
       </button>
     </nav>

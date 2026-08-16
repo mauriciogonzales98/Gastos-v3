@@ -222,8 +222,9 @@ legend {
 
 button {
   font: inherit;
+  font-size: 14px;
   font-weight: 500;
-  padding: 8px 14px;
+  padding: 5px 11px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-chico);
   background: var(--fondo-alterno);
@@ -248,7 +249,8 @@ button:disabled {
  */
 .boton--enlace {
   display: inline-block;
-  padding: 8px 14px;
+  font-size: 14px;
+  padding: 5px 11px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-chico);
   background: var(--fondo-alterno);
@@ -265,7 +267,7 @@ button:disabled {
 
 /* Variante chica, para las acciones dentro de una fila de tabla. */
 .boton--chico {
-  padding: 4px 10px;
+  padding: 3px 9px;
   font-size: 13px;
 }
 
@@ -274,6 +276,7 @@ a {
 }
 
 .boton--primario {
+  padding: 8px 18px;
   background: var(--acento);
   border-color: var(--acento);
   color: var(--acento-texto);
@@ -389,7 +392,7 @@ tbody tr:hover {
 .selector-tipo button {
   border: none;
   border-radius: 999px;
-  padding: 7px 18px;
+  padding: 6px 16px;
   background: transparent;
 }
 
@@ -421,6 +424,24 @@ tbody tr:hover {
   display: flex;
   gap: var(--espacio);
   align-items: center;
+}
+
+/* Siempre al pie del listado y alineada a la derecha, para que su posición no dependa de
+   cuántas filas haya. */
+.paginacion {
+  display: flex;
+  gap: var(--espacio);
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: calc(var(--espacio) * 2);
+  padding-top: calc(var(--espacio) * 1.5);
+  border-top: 1px solid var(--borde-sutil);
+}
+
+.paginacion__estado {
+  color: var(--texto-suave);
+  font-size: 13px;
+  margin-right: auto;
 }
 
 .aviso {
