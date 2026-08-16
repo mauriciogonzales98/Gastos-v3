@@ -183,9 +183,11 @@ h2 {
 input,
 select {
   font: inherit;
+  /* A la misma escala que los botones, para que una fila de filtros no quede despareja. */
+  font-size: 14px;
   /* Un campo de monto de 1000 px es incómodo de leer y de apuntar: se acota. */
   max-width: 360px;
-  padding: 8px 10px;
+  padding: 5px 9px;
   border: 1px solid var(--borde);
   border-radius: var(--radio-chico);
   background: var(--fondo-alterno);
@@ -411,9 +413,18 @@ tbody tr:hover {
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--espacio);
-  align-items: flex-end;
+  gap: var(--espacio) calc(var(--espacio) * 1.5);
+  align-items: center;
   margin-bottom: calc(var(--espacio) * 2);
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.filtros input,
+.filtros select {
+  font-size: 13px;
+  padding: 4px 8px;
+  color: var(--texto);
 }
 
 .filtros .campo {
