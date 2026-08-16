@@ -49,10 +49,32 @@ El proyecto vive en el filesystem de Windows y las herramientas son binarios Win
   cargan los user-secrets y el arranque falla por cadena de conexión ausente.
 - **`dotnet.exe` emite CRLF.** Parsear su salida en bash requiere `tr -d '\r'`.
 
+### Mirar la interfaz de verdad
+
+Varias cosas no se ven compilando: campos de 1000 px de ancho, tablas que desbordan en 390 px,
+un gráfico dibujado a medias. Para verlas hace falta el navegador.
+
+Como Vite escucha solo en el loopback de Windows, el driver corre con `node.exe` contra
+Chrome en modo headless por CDP:
+
+```
+"/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new \
+  --remote-debugging-port=9222 --user-data-dir=<perfil temporal> about:blank &
+node.exe capturar.mjs .
+```
+
+jsdom no implementa `ResizeObserver`, que Recharts necesita para medirse: sin el stub de
+`src/tests/setup.ts`, todo el Resumen falla al renderizar con un error que oculta la causa.
+
 ### Migraciones
 
 `dotnet-ef` está fijado como herramienta local en `backend/dotnet-tools.json` (9.0.18, igual
 que EF Core). Se invoca `dotnet dotnet-ef ...` desde `backend/`.
+
+**Orden de columnas en los índices**: las igualdades van antes que los rangos. El índice del
+dashboard tenía `Fecha` (rango) antes que `Tipo` (igualdad) y MySQL lo descartaba entero,
+eligiendo escaneo completo de tabla. Verificarlo con `EXPLAIN`, no con el reloj: con pocas
+filas un escaneo también es rápido.
 
 **No usar `HasColumnType("char(n)")`**: EF Core 9.0.18 con Pomelo 9.0.0 falla con un
 `NullReferenceException` en `FindCollectionMapping` al construir el modelo, tanto al generar

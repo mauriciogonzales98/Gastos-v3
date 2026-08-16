@@ -8,6 +8,7 @@
  *   --texto        #e9ecf2  → 13.8:1
  *   --texto-suave  #a7aebd  →  7.3:1
  *   --acento       #7aa2ff  →  6.6:1
+ *   --acento-vivo  #9bb8ff  →  9.4:1 con texto oscuro (hover del primario)
  *   --peligro      #ff8a80  →  7.1:1
  *   --exito        #6ee7a8  → 10.6:1
  *   --borde        #6b7688  →  3.6:1 (componentes, supera el 3:1 exigido)
@@ -24,6 +25,7 @@
   --borde: #6b7688;
   --borde-sutil: #2f3542;
   --acento: #7aa2ff;
+  --acento-vivo: #9bb8ff;
   --acento-texto: #12141a;
   --peligro: #ff8a80;
   --exito: #6ee7a8;
@@ -286,7 +288,7 @@ a {
 }
 
 .boton--primario:hover:not(:disabled) {
-  background: #9bb8ff;
+  background: var(--acento-vivo);
 }
 
 .boton--primario:disabled {
@@ -407,7 +409,7 @@ tbody tr:hover {
 }
 
 .selector-tipo button[aria-pressed='true']:hover:not(:disabled) {
-  background: #9bb8ff;
+  background: var(--acento-vivo);
 }
 
 .filtros {

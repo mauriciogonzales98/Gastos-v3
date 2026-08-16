@@ -285,12 +285,12 @@ darla de baja, verificando en cada paso el formulario, el listado y el dashboard
 - [X] T120 [P] Implementar la purga de sesiones vencidas apoyada en el índice de `ExpiraEn` en `backend/GestionGastos.Api/Seguridad/AlmacenDeSesiones.cs` — FR-036
 - [X] T130 [P] Implementar los indicadores de espera del listado y del dashboard, y el tratamiento de fallas de comunicación con opción de reintentar, distinguibles de un período sin resultados, en `frontend/src/componentes/EstadoDeCarga.tsx` y los hooks de `frontend/src/api/` — FR-054
 - [X] T131 [P] Test de agregación en el extremo superior: 10 000 movimientos de monto máximo en una misma categoría y moneda, verificando que el total no desborda ni pierde precisión, en `backend/GestionGastos.Api.Tests/Rendimiento/AgregacionExtremaTests.cs` — FR-057
-- [ ] T134 [P] Verificar en ancho de teléfono (360 px) que el formulario de carga se completa sin desplazamiento horizontal y que el listado sigue siendo consultable, ajustando `frontend/src/estilos/tokens.css` y las páginas involucradas — FR-065
-- [ ] T121 [P] Auditar el contraste AA de texto y componentes en `frontend/src/estilos/tokens.css` y corregir lo que no llegue a 4.5:1 / 3:1, y verificar que el documento declara `lang="es"` y que todo mensaje visible está en español — FR-048, FR-058
-- [ ] T122 [P] Recorrer con teclado el listado, el dashboard y la gestión de categorías verificando foco visible y etiquetas, ajustando `frontend/src/componentes/Layout.tsx` — FR-048
-- [ ] T123 [P] Actualizar `AGENTS.md` con los comandos reales de migración y de tests, y con el schema `gestiongastos_test`
-- [ ] T124 Verificar que `dotnet test` y `pnpm test` pasan en verde desde `backend/GestionGastos.Api/` y `frontend/` respectivamente — puerta "verde antes de mergear"
-- [ ] T125 Ejecutar de punta a punta los escenarios V-01 a V-06 de `specs/001-gestion-gastos/quickstart.md` y anotar las desviaciones
+- [X] T134 [P] Verificar en ancho de teléfono (360 px) que el formulario de carga se completa sin desplazamiento horizontal y que el listado sigue siendo consultable, ajustando `frontend/src/estilos/tokens.css` y las páginas involucradas — FR-065
+- [X] T121 [P] Auditar el contraste AA de texto y componentes en `frontend/src/estilos/tokens.css` y corregir lo que no llegue a 4.5:1 / 3:1, y verificar que el documento declara `lang="es"` y que todo mensaje visible está en español — FR-048, FR-058
+- [X] T122 [P] Recorrer con teclado el listado, el dashboard y la gestión de categorías verificando foco visible y etiquetas, ajustando `frontend/src/componentes/Layout.tsx` — FR-048
+- [X] T123 [P] Actualizar `AGENTS.md` con los comandos reales de migración y de tests, y con el schema `gestiongastos_test`
+- [X] T124 Verificar que `dotnet test` y `pnpm test` pasan en verde desde `backend/GestionGastos.Api/` y `frontend/` respectivamente — puerta "verde antes de mergear"
+- [X] T125 Ejecutar de punta a punta los escenarios V-01 a V-06 de `specs/001-gestion-gastos/quickstart.md` y anotar las desviaciones
 
 ---
 

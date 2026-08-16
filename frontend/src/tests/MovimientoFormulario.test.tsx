@@ -278,3 +278,49 @@ describe('MovimientoFormulario — edición (FR-020, FR-049)', () => {
     });
   });
 });
+
+describe('MovimientoFormulario — teclado (AC-55, FR-048)', () => {
+  it('se completa y se envía usando únicamente el teclado', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    // Recorrido real: se llega a cada control tabulando, sin tocar el mouse.
+    const monto = screen.getByLabelText(/^Monto/);
+    monto.focus();
+    await usuario.keyboard('1234,56');
+
+    await usuario.tab();
+    await usuario.selectOptions(document.activeElement as HTMLSelectElement, '1');
+
+    // Se tabula hasta el botón de envío en vez de fijar cuántos saltos hacen falta: lo que
+    // AC-55 exige es que se llegue, no que esté a una distancia concreta.
+    const enviar = screen.getByRole('button', { name: /^registrar$/i });
+    for (let i = 0; i < 10 && document.activeElement !== enviar; i++) {
+      await usuario.tab();
+    }
+    expect(document.activeElement).toBe(enviar);
+
+    await usuario.keyboard('{Enter}');
+
+    await waitFor(() => {
+      const post = fetchSimulado.mock.calls.find(([, o]) => o?.method === 'POST');
+      expect(post).toBeTruthy();
+      expect(JSON.parse(post![1].body).monto).toBe('1234.56');
+    });
+  });
+
+  it('ningún control queda fuera del recorrido de tabulación', async () => {
+    simularCatalogos();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    // tabindex negativo sacaría un control del recorrido, que es justo lo que AC-55 prohíbe.
+    const interactivos = document.querySelectorAll('input, select, button, [href]');
+    expect(interactivos.length).toBeGreaterThan(5);
+    interactivos.forEach((el) => {
+      expect(el.getAttribute('tabindex')).not.toBe('-1');
+    });
+  });
+});
