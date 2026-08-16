@@ -1,6 +1,9 @@
 # PRD-001: Gestion de Gastos — Aplicacion para el registro y gestion de gastos personales
 
-> Versión 4 del PRD: agrega una nota descriptiva opcional por movimiento (RF-33), para
+> Versión 5 del PRD: agrega límite de intentos de autenticación (RNF-05) y mínimos de
+> accesibilidad (RNF-06), surgidos de la revisión de checklists de la spec 001. Los RNF y AC
+> nuevos se numeran al final (RNF-05+, AC-54+).
+> Versión 4: agrega una nota descriptiva opcional por movimiento (RF-33), para
 > registrar en qué se gastó más allá de la categoría, sin abrir una segunda taxonomía.
 > Versión 3: soporte de varias monedas (inicialmente pesos y dólares) con
 > totales separados, sin conversión. Los RF y AC nuevos se numeran al final (RF-23+, AC-37+) en
@@ -86,6 +89,8 @@ datos son privados y solo él los ve.
 - RNF-02: El registro de un gasto o ingreso debe confirmarse (guardado) en < 1 s p95.
 - RNF-03: Las contraseñas deben almacenarse con hash seguro (bcrypt o argon2), nunca en texto plano ni con cifrado reversible.
 - RNF-04: La sesión debe expirar tras 24 h de inactividad.
+- RNF-05: El sistema debe limitar los intentos fallidos de autenticación: tras 5 intentos fallidos consecutivos sobre un mismo email, debe rechazar todo intento nuevo sobre ese email durante al menos 15 minutos, sin revelar si el email está registrado.
+- RNF-06: La aplicación debe cumplir un piso de accesibilidad verificable: el formulario de registro debe poder completarse y enviarse íntegramente con el teclado; todo control interactivo debe tener foco visible y una etiqueta asociada; el texto y los controles deben cumplir contraste AA (4.5:1 en texto normal, 3:1 en texto grande y en componentes de interfaz).
 
 ## Criterios de Aceptación
 
@@ -162,6 +167,8 @@ datos son privados y solo él los ve.
 - AC-34 (RNF-02): Dado el formulario de registro completo y válido, cuando se mide el guardado sobre 100 ejecuciones, entonces el percentil 95 del tiempo hasta la confirmación es < 1 s.
 - AC-35 (RNF-03): Dada una cuenta recién creada, cuando se inspecciona el registro del usuario en la base de datos, entonces el campo de contraseña no contiene la contraseña en texto plano y su valor corresponde a un hash bcrypt o argon2.
 - AC-36 (RNF-04): Dada una sesión iniciada sin actividad durante más de 24 h, cuando el usuario intenta acceder a una pantalla de la aplicación, entonces el sistema exige autenticarse nuevamente.
+- AC-54 (RNF-05): Dados 5 intentos de login fallidos consecutivos sobre un mismo email, cuando se realiza un sexto intento —aun con la contraseña correcta—, entonces el sistema lo rechaza y sigue rechazándolo durante al menos 15 minutos, con el mismo motivo que un intento de credenciales incorrectas.
+- AC-55 (RNF-06): Dado el formulario de registro de un movimiento, cuando se lo recorre y se lo envía usando únicamente el teclado, entonces se puede completar y guardar un movimiento, cada control recorrido muestra foco visible y tiene una etiqueta asociada.
 
 ## Fuera de Alcance
 
