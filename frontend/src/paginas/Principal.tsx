@@ -107,7 +107,9 @@ export default function Principal() {
             Movimientos del mes
           </h2>
           {/* El detalle completo, con filtros y paginación, vive en su propia sección. */}
-          <Link to="/movimientos">Ver todos</Link>
+          <Link to="/movimientos" className="boton--enlace boton--chico">
+            Ver todos
+          </Link>
         </div>
 
         {delMes.isPending && (

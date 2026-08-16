@@ -171,8 +171,17 @@ export default function Movimientos() {
                     {m.nota}
                   </td>
                   <td>
-                    <Link to={`/movimientos/${m.id}/editar`}>Editar</Link>{' '}
-                    <button type="button" onClick={() => setAEliminar(m.id)}>
+                    <Link
+                      to={`/movimientos/${m.id}/editar`}
+                      className="boton--enlace boton--chico"
+                    >
+                      Editar
+                    </Link>{' '}
+                    <button
+                      type="button"
+                      className="boton--chico"
+                      onClick={() => setAEliminar(m.id)}
+                    >
                       Eliminar
                     </button>
                   </td>

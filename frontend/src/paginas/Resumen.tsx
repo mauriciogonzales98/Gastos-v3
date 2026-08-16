@@ -14,10 +14,13 @@ import { formatearMonto } from '../comun/formatoDeMonto';
  */
 
 /**
- * Paleta del gráfico. El color **no** es el único medio de identificar una categoría: cada
- * porción tiene su nombre y su total en texto, en la tabla de abajo (FR-050, FR-059).
+ * Paleta del gráfico, pensada para fondo oscuro: cada color supera 3:1 contra el panel, que
+ * es lo que WCAG pide para objetos gráficos.
+ *
+ * El color **no** es el único medio de identificar una categoría: cada porción tiene su
+ * nombre y su total en texto, en la tabla de al lado (FR-050, FR-059).
  */
-const COLORES = ['#1a4f8a', '#0f5132', '#8a4b1a', '#5a1a8a', '#8a1a4f', '#1a7a8a', '#4a4a4a'];
+const COLORES = ['#7aa2ff', '#6ee7a8', '#ffb86b', '#c792ea', '#ff8a80', '#5ad1e6', '#f2d16b'];
 
 export default function Resumen() {
   const [filtros, setFiltros] = useState<FiltrosDashboard>({});
