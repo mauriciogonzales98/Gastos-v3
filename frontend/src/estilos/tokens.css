@@ -1,0 +1,41 @@
+/*
+ * Tokens de color. Todos los pares texto/fondo cumplen contraste AA: 4.5:1 en texto
+ * normal y 3:1 en texto grande y componentes (FR-048).
+ *
+ * Contrastes verificados sobre --fondo (#ffffff):
+ *   --texto        #1a1a1a  → 17.4:1
+ *   --texto-suave  #595959  →  7.0:1
+ *   --borde        #767676  →  4.5:1 (componentes, supera el 3:1 exigido)
+ *   --peligro      #b3261e  →  6.5:1
+ *   --exito        #0f5132  →  9.4:1
+ *   --acento       #1a4f8a  →  8.3:1
+ */
+:root {
+  --fondo: #ffffff;
+  --fondo-alterno: #f4f4f5;
+  --texto: #1a1a1a;
+  --texto-suave: #595959;
+  --borde: #767676;
+  --acento: #1a4f8a;
+  --acento-texto: #ffffff;
+  --peligro: #b3261e;
+  --exito: #0f5132;
+
+  --espacio: 8px;
+  --radio: 6px;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Foco siempre visible: exigido por FR-048, no es decorativo. */
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
