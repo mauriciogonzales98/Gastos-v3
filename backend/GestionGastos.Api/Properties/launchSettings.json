@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5157",
+      "environmentVariables": {
+        "//": "Development es imprescindible: fuera de ese entorno no se cargan los user-secrets y el arranque falla por falta de ConnectionStrings:MySql (Principio IV).",
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

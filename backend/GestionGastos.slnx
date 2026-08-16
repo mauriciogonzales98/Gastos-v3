@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GestionGastos.Api.Tests/GestionGastos.Api.Tests.csproj" />
+  <Project Path="GestionGastos.Api/GestionGastos.Api.csproj" />
+</Solution>
