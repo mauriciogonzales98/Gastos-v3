@@ -6,6 +6,8 @@ import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import MovimientoFormulario from './paginas/MovimientoFormulario';
 import Movimientos from './paginas/Movimientos';
+import Dashboard from './paginas/Dashboard';
+import Inicio from './paginas/Inicio';
 
 /**
  * Puerta de las pantallas autenticadas (FR-003, AC-05).
@@ -36,11 +38,11 @@ export default function App() {
       <Route path="/registro" element={<Registro />} />
 
       {/* FR-060: la pantalla principal es el destino tras autenticar. */}
-      <Route path="/" element={<RutaProtegida><PendienteDeImplementar tarea="T102 — resumen del mes" /></RutaProtegida>} />
+      <Route path="/" element={<RutaProtegida><Inicio /></RutaProtegida>} />
       <Route path="/movimientos" element={<RutaProtegida><Movimientos /></RutaProtegida>} />
       <Route path="/movimientos/nuevo" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
       <Route path="/movimientos/:id/editar" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
-      <Route path="/dashboard" element={<RutaProtegida><PendienteDeImplementar tarea="T100 — dashboard" /></RutaProtegida>} />
+      <Route path="/dashboard" element={<RutaProtegida><Dashboard /></RutaProtegida>} />
       <Route path="/categorias" element={<RutaProtegida><PendienteDeImplementar tarea="T113 — categorías" /></RutaProtegida>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
