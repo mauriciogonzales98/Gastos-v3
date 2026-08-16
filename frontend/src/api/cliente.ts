@@ -15,6 +15,19 @@ export class ErrorDeSesion extends Error {
   }
 }
 
+/**
+ * No se pudo hablar con el servidor: está caído, no hay red, o la respuesta no llegó.
+ * Es distinto de que el servidor haya rechazado los datos, y el mensaje tiene que decirlo
+ * (FR-054): con un mensaje genérico, la persona corrige lo que escribió una y otra vez
+ * mientras el problema está en otro lado.
+ */
+export class ErrorDeComunicacion extends Error {
+  constructor(readonly causa: unknown) {
+    super('No se pudo contactar al servidor. Revisá tu conexión y probá de nuevo.');
+    this.name = 'ErrorDeComunicacion';
+  }
+}
+
 /** Rechazo con motivo mostrable al usuario (FR-022). */
 export class ErrorDeApi extends Error {
   constructor(
@@ -29,15 +42,28 @@ export class ErrorDeApi extends Error {
 const zonaDelCliente = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
-  const respuesta = await fetch(ruta, {
-    ...opciones,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Client-Timezone': zonaDelCliente(),
-      ...opciones.headers,
-    },
-  });
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(ruta, {
+      ...opciones,
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Client-Timezone': zonaDelCliente(),
+        ...opciones.headers,
+      },
+    });
+  } catch (causa) {
+    // `fetch` solo rechaza cuando la petición no llegó a completarse: servidor caído, red
+    // cortada, CORS. Un 4xx o 5xx resuelve normalmente y se trata más abajo.
+    throw new ErrorDeComunicacion(causa);
+  }
+
+  // 502, 503 y 504 son el servidor diciendo que no está en condiciones de atender, no un
+  // rechazo de lo que se le mandó.
+  if (respuesta.status === 502 || respuesta.status === 503 || respuesta.status === 504) {
+    throw new ErrorDeComunicacion(respuesta.status);
+  }
 
   // Un 401 de las rutas anónimas de autenticación NO significa "sesión vencida": significa
   // credenciales incorrectas (FR-043). Mapearlo a ErrorDeSesion mostraría el mensaje

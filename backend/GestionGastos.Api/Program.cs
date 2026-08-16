@@ -35,6 +35,7 @@ builder.Services.AddDbContext<GestionGastosDbContext>(opciones =>
 // El almacén de sesiones es singleton y abre su propio alcance por operación: el
 // DbContext es scoped y no puede inyectarse en un ITicketStore.
 builder.Services.AddSingleton<AlmacenDeSesiones>();
+builder.Services.AddHostedService<PurgaDeSesiones>();
 builder.Services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
     .Configure<AlmacenDeSesiones>((opciones, almacen) => opciones.SessionStore = almacen);
 

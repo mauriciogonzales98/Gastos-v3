@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useRegistro, useLogin } from '../api/auth';
 import CampoDeTexto from '../componentes/CampoDeTexto';
+import { ErrorDeComunicacion } from '../api/cliente';
 
 /** Regla de FR-037, visible antes de que la persona la incumpla. */
 const AYUDA_CONTRASENA = 'Entre 8 y 128 caracteres. No pedimos mayúsculas ni símbolos.';
@@ -49,9 +50,16 @@ export default function Registro() {
         {!largoInvalido && <p className="campo__ayuda">{AYUDA_CONTRASENA}</p>}
 
         {registro.isError && (
-          <p role="alert" className="aviso--error">
-            {registro.error.message}
-          </p>
+          <div role="alert">
+            <p className="aviso--error">{registro.error.message}</p>
+            {/* FR-054: si el servidor no está, reintentar es la acción útil; si rechazó
+                los datos, lo que hay que hacer es corregirlos. */}
+            {registro.error instanceof ErrorDeComunicacion && (
+              <button type="button" className="boton--chico" onClick={() => registro.reset()}>
+                Reintentar
+              </button>
+            )}
+          </div>
         )}
 
         <button type="submit" className="boton--primario" disabled={registro.isPending || largoInvalido}>

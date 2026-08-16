@@ -115,3 +115,51 @@ describe('Registro', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe una cuenta con ese email.');
   });
 });
+
+describe('Fallas de comunicación (FR-054)', () => {
+  it('distingue el servidor caído de un rechazo de credenciales', async () => {
+    // fetch rechaza cuando la petición no llega a completarse: servidor apagado o sin red.
+    fetchSimulado.mockRejectedValue(new TypeError('Failed to fetch'));
+    const usuario = userEvent.setup();
+    montar(<Login />);
+
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefgh');
+    await usuario.click(screen.getByRole('button', { name: /ingresar/i }));
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent(/no se pudo contactar al servidor/i);
+    // El mensaje de credenciales sería engañoso acá: no se llegó a verificar nada.
+    expect(aviso).not.toHaveTextContent(/contraseña no son correctos/i);
+    // Reintentar es la acción útil cuando el problema no está en lo que se escribió.
+    expect(screen.getByRole('button', { name: /reintentar/i })).toBeInTheDocument();
+  });
+
+  it('ante un rechazo de credenciales no ofrece reintentar', async () => {
+    fetchSimulado.mockResolvedValue(
+      respuesta(401, { detail: 'El email o la contraseña no son correctos.' }),
+    );
+    const usuario = userEvent.setup();
+    montar(<Login />);
+
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'malaClave');
+    await usuario.click(screen.getByRole('button', { name: /ingresar/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no son correctos/i);
+    // Reintentar lo mismo daría el mismo resultado: lo que hay que hacer es corregir.
+    expect(screen.queryByRole('button', { name: /reintentar/i })).not.toBeInTheDocument();
+  });
+
+  it('un 503 se trata como servidor no disponible, no como rechazo', async () => {
+    fetchSimulado.mockResolvedValue(respuesta(503, { detail: 'Base de datos no disponible' }));
+    const usuario = userEvent.setup();
+    montar(<Login />);
+
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefgh');
+    await usuario.click(screen.getByRole('button', { name: /ingresar/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no se pudo contactar al servidor/i);
+  });
+});
