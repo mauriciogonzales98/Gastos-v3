@@ -194,16 +194,16 @@ listado en consecuencia.
 - [X] T078 [US3] Implementar `GET /api/movimientos` y `GET /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-023 a FR-027
 - [X] T079 [US3] Implementar `PUT /api/movimientos/{id}` (monto, moneda, categoría, fecha y nota; el tipo no), exigiendo `Activa = true` solo cuando la categoría **cambia**, en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-020, FR-044, FR-049
 - [X] T080 [US3] Implementar `DELETE /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-021
-- [ ] T081 [P] [US3] Implementar los hooks de TanStack Query de movimientos, con invalidación tras alta, edición y borrado, en `frontend/src/api/movimientos.ts` — AC-19, AC-21
+- [X] T081 [P] [US3] Implementar los hooks de TanStack Query de movimientos, con invalidación tras alta, edición y borrado, en `frontend/src/api/movimientos.ts` — AC-19, AC-21
 - [X] T133 [P] [US2] Implementar el campo de monto con enmascarado en `frontend/src/componentes/CampoDeMonto.tsx`: `type="text"` con `inputmode="decimal"`, coma decimal, separador de miles visible al tipear, tecla `.` del pad mapeada a coma, y valor emitido como decimal con punto — FR-062
 - [X] T126 [P] [US3] Implementar el formateador de montos que toma decimales y nombre de la moneda del catálogo, sin ninguna constante de formato, en `frontend/src/comun/formatoDeMonto.ts` — FR-051, SC-008
 - [X] T132 [P] [US3] Tests Vitest del formateador de montos con dos monedas de distinta cantidad de decimales, verificando que una moneda de 0 decimales no muestra centavos y que agregar una moneda al catálogo no requiere tocar el formateador, en `frontend/src/tests/formatoDeMonto.test.ts` — FR-051, SC-008
-- [ ] T082 [US3] Implementar el listado con columnas de monto, moneda, categoría, fecha y nota —mostrada como texto plano y truncada con acceso al contenido completo—, usando el formateador de T126, en `frontend/src/paginas/Movimientos.tsx` — AC-22, AC-44, AC-50, FR-051, FR-061
-- [ ] T083 [US3] Implementar los filtros de fecha, categoría y moneda, con reseteo a la página 1 ante cualquier cambio de filtro y una acción explícita para volver a los valores por defecto, en `frontend/src/paginas/Movimientos.tsx` — FR-038, FR-064
-- [ ] T084 [US3] Implementar la navegación entre páginas conservando los filtros vigentes y mostrando el total de coincidencias, en `frontend/src/componentes/Paginacion.tsx` — FR-038
+- [X] T082 [US3] Implementar el listado con columnas de monto, moneda, categoría, fecha y nota —mostrada como texto plano y truncada con acceso al contenido completo—, usando el formateador de T126, en `frontend/src/paginas/Movimientos.tsx` — AC-22, AC-44, AC-50, FR-051, FR-061
+- [X] T083 [US3] Implementar los filtros de fecha, categoría y moneda, con reseteo a la página 1 ante cualquier cambio de filtro y una acción explícita para volver a los valores por defecto, en `frontend/src/paginas/Movimientos.tsx` — FR-038, FR-064
+- [X] T084 [US3] Implementar la navegación entre páginas conservando los filtros vigentes y mostrando el total de coincidencias, en `frontend/src/componentes/Paginacion.tsx` — FR-038
 - [ ] T085 [US3] Habilitar la edición reutilizando el formulario de alta en `frontend/src/paginas/MovimientoFormulario.tsx`, mostrando la categoría vigente aunque esté dada de baja e indicándola como tal, sin ofrecerla para otros movimientos — FR-020, FR-049
-- [ ] T086 [US3] Implementar el diálogo de confirmación explícita de eliminación, indicando qué se elimina, en `frontend/src/componentes/ConfirmarEliminacion.tsx` — AC-21, FR-046
-- [ ] T087 [P] [US3] Tests Vitest de listado, filtros, reseteo de página, confirmación de borrado y renderizado de una nota con contenido tipo marcado, que debe verse como texto, en `frontend/src/tests/Movimientos.test.tsx` — FR-061
+- [X] T086 [US3] Implementar el diálogo de confirmación explícita de eliminación, indicando qué se elimina, en `frontend/src/componentes/ConfirmarEliminacion.tsx` — AC-21, FR-046
+- [X] T087 [P] [US3] Tests Vitest de listado, filtros, reseteo de página, confirmación de borrado y renderizado de una nota con contenido tipo marcado, que debe verse como texto, en `frontend/src/tests/Movimientos.test.tsx` — FR-061
 
 **Checkpoint**: el ciclo completo de carga, consulta y corrección funciona.
 
