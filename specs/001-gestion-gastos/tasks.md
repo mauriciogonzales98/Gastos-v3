@@ -266,9 +266,9 @@ darla de baja, verificando en cada paso el formulario, el listado y el dashboard
 - [X] T110 [US5] Implementar `POST /api/categorias` con validación de nombre y unicidad por `(UsuarioId, Tipo, Nombre)` en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-007
 - [X] T111 [US5] Implementar `PUT /api/categorias/{id}`, rechazando las del sistema con 403 y las ajenas con 404, en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-008, AC-11
 - [X] T112 [US5] Implementar `DELETE /api/categorias/{id}` como baja lógica (`Activa = false`, sin borrar la fila) en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs` — FR-009, AC-14
-- [ ] T113 [P] [US5] Implementar la pantalla de gestión de categorías, listando solo las activas y distinguiendo las predefinidas como no editables, en `frontend/src/paginas/Categorias.tsx` — AC-11, AC-12
-- [ ] T114 [US5] Reutilizar el diálogo de confirmación explícita para la baja de categoría en `frontend/src/paginas/Categorias.tsx` — FR-046
-- [ ] T115 [P] [US5] Tests Vitest de la pantalla de categorías (crear, renombrar, baja con confirmación, predefinidas bloqueadas) en `frontend/src/tests/Categorias.test.tsx`
+- [X] T113 [P] [US5] Implementar la pantalla de gestión de categorías, listando solo las activas y distinguiendo las predefinidas como no editables, en `frontend/src/paginas/Categorias.tsx` — AC-11, AC-12
+- [X] T114 [US5] Reutilizar el diálogo de confirmación explícita para la baja de categoría en `frontend/src/paginas/Categorias.tsx` — FR-046
+- [X] T115 [P] [US5] Tests Vitest de la pantalla de categorías (crear, renombrar, baja con confirmación, predefinidas bloqueadas) en `frontend/src/tests/Categorias.test.tsx`
 
 **Checkpoint**: las cinco historias funcionan de forma independiente.
 

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pedir } from './cliente';
 
 export type Moneda = {
@@ -30,5 +30,39 @@ export function useCategorias(tipo: 'gasto' | 'ingreso') {
   return useQuery<Categoria[]>({
     queryKey: ['categorias', tipo],
     queryFn: () => pedir<Categoria[]>(`/api/categorias?tipo=${tipo}`),
+  });
+}
+
+/** Invalida catálogos y todo lo que muestre nombres de categoría. */
+function invalidarCategorias(qc: ReturnType<typeof useQueryClient>) {
+  qc.invalidateQueries({ queryKey: ['categorias'] });
+  qc.invalidateQueries({ queryKey: ['movimientos'] });
+  qc.invalidateQueries({ queryKey: ['dashboard'] });
+}
+
+export function useCrearCategoria() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (datos: { nombre: string; tipo: 'gasto' | 'ingreso' }) =>
+      pedir<Categoria>('/api/categorias', { method: 'POST', body: JSON.stringify(datos) }),
+    onSuccess: () => invalidarCategorias(qc),
+  });
+}
+
+export function useRenombrarCategoria() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, nombre }: { id: number; nombre: string }) =>
+      pedir<Categoria>(`/api/categorias/${id}`, { method: 'PUT', body: JSON.stringify({ nombre }) }),
+    onSuccess: () => invalidarCategorias(qc),
+  });
+}
+
+/** Baja lógica: los movimientos existentes conservan su nombre y sus totales (AC-14). */
+export function useDarDeBajaCategoria() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => pedir<void>(`/api/categorias/${id}`, { method: 'DELETE' }),
+    onSuccess: () => invalidarCategorias(qc),
   });
 }

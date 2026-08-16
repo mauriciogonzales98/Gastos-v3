@@ -8,6 +8,7 @@ import MovimientoFormulario from './paginas/MovimientoFormulario';
 import Movimientos from './paginas/Movimientos';
 import Dashboard from './paginas/Dashboard';
 import Inicio from './paginas/Inicio';
+import Categorias from './paginas/Categorias';
 
 /**
  * Puerta de las pantallas autenticadas (FR-003, AC-05).
@@ -43,14 +44,9 @@ export default function App() {
       <Route path="/movimientos/nuevo" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
       <Route path="/movimientos/:id/editar" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
       <Route path="/dashboard" element={<RutaProtegida><Dashboard /></RutaProtegida>} />
-      <Route path="/categorias" element={<RutaProtegida><PendienteDeImplementar tarea="T113 — categorías" /></RutaProtegida>} />
+      <Route path="/categorias" element={<RutaProtegida><Categorias /></RutaProtegida>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
-}
-
-/** Marcador temporal: cada pantalla llega en su fase de tasks.md. */
-function PendienteDeImplementar({ tarea }: { tarea: string }) {
-  return <p style={{ color: 'var(--texto-suave)' }}>Pendiente: {tarea}.</p>;
 }
