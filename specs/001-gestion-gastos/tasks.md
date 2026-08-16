@@ -142,7 +142,7 @@ del catálogo, falta de categoría, nota larga y fecha futura se rechazan sin cr
 ### Tests for User Story 2 ⚠️
 
 - [X] T052 [P] [US2] Test de contrato de `GET /api/monedas` (devuelve el catálogo con exactamente una predeterminada) en `backend/GestionGastos.Api.Tests/Integracion/MonedasTests.cs` — AC-48
-- [ ] T053 [P] [US2] Test de contrato de `GET /api/categorias` (predefinidas visibles, filtro por tipo, solo activas por defecto, ninguna de otro usuario) en `backend/GestionGastos.Api.Tests/Integracion/CategoriasConsultaTests.cs` — AC-10, FR-010
+- [X] T053 [P] [US2] Test de contrato de `GET /api/categorias` (predefinidas visibles, filtro por tipo, solo activas por defecto, ninguna de otro usuario) en `backend/GestionGastos.Api.Tests/Integracion/CategoriasConsultaTests.cs` — AC-10, FR-010
 - [X] T054 [P] [US2] Tests unitarios de validación de monto contra los decimales de la moneda: `0`, negativo, `10.999` en moneda de 2 decimales, 13 dígitos enteros aceptados y 14 rechazados, en `backend/GestionGastos.Api.Tests/Unitarios/ValidacionDeMontoTests.cs` — AC-18, FR-017
 - [ ] T055 [P] [US2] **Test de dos monedas (Principio V)** en `POST /api/movimientos`: registrar el mismo monto en cada moneda y verificar que cada uno conserva la suya, para un gasto y para un ingreso, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoCrearTests.cs` — AC-15, AC-16, AC-37
 - [ ] T056 [P] [US2] Test de valores por defecto: sin `fecha` toma hoy en la zona del header `X-Client-Timezone`, sin `monedaCodigo` toma la predeterminada, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoDefaultsTests.cs` — AC-17, AC-38, FR-039
@@ -155,7 +155,7 @@ del catálogo, falta de categoría, nota larga y fecha futura se rechazan sin cr
 
 - [X] T061 [P] [US2] Implementar `ValidacionDeMonto`, que lee `Moneda.Decimales` de la fila y verifica > 0, escala y 13 dígitos enteros, en `backend/GestionGastos.Api/Comun/ValidacionDeMonto.cs` — FR-017, D-06
 - [X] T062 [US2] Implementar `GET /api/monedas` en `backend/GestionGastos.Api/Features/Monedas/MonedasEndpoints.cs`, exponiendo `MapMonedasEndpoints()` y registrándolo en `Program.cs` — FR-011, FR-012
-- [ ] T063 [US2] Implementar `GET /api/categorias` con el parámetro `tipo`, devolviendo predefinidas más propias activas, en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs`, exponiendo `MapCategoriasEndpoints()` y registrándolo en `Program.cs` — FR-006, FR-010
+- [X] T063 [US2] Implementar `GET /api/categorias` con el parámetro `tipo`, devolviendo predefinidas más propias activas, en `backend/GestionGastos.Api/Features/Categorias/CategoriasEndpoints.cs`, exponiendo `MapCategoriasEndpoints()` y registrándolo en `Program.cs` — FR-006, FR-010
 - [ ] T064 [US2] Implementar `POST /api/movimientos` con defaults de fecha y moneda, validación completa y asignación del propietario desde la sesión, en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs`, exponiendo `MapMovimientosEndpoints()` y registrándolo en `Program.cs` — FR-013 a FR-019, FR-044, FR-045
 - [ ] T065 [US2] Enviar el header `X-Client-Timezone` con `Intl.DateTimeFormat().resolvedOptions().timeZone` en cada request desde `frontend/src/api/cliente.ts` — FR-039, D-05
 - [ ] T066 [P] [US2] Implementar el selector de moneda alimentado por `GET /api/monedas`, sin ninguna lista local de monedas, en `frontend/src/componentes/SelectorMoneda.tsx` — FR-026, SC-008

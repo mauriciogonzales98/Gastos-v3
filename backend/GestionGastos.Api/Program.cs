@@ -1,5 +1,6 @@
 using GestionGastos.Api.Datos;
 using GestionGastos.Api.Features.Auth;
+using GestionGastos.Api.Features.Categorias;
 using GestionGastos.Api.Features.Monedas;
 using GestionGastos.Api.Features.Salud;
 using GestionGastos.Api.Seguridad;
@@ -100,6 +101,7 @@ app.UseAuthorization();
 app.MapSaludEndpoints();
 app.MapAuthEndpoints();
 app.MapMonedasEndpoints();
+app.MapCategoriasEndpoints();
 
 app.Run();
 
