@@ -20,12 +20,12 @@ function CampoConEstado({ decimales = 2 }: { decimales?: number }) {
 describe('CampoDeMonto', () => {
   it('tiene etiqueta asociada (FR-048)', () => {
     montar(<CampoConEstado />);
-    expect(screen.getByLabelText('Monto')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Monto/)).toBeInTheDocument();
   });
 
   it('no es type=number, porque no podría mostrar separadores de miles', () => {
     montar(<CampoConEstado />);
-    const campo = screen.getByLabelText('Monto');
+    const campo = screen.getByLabelText(/^Monto/);
     expect(campo).toHaveAttribute('type', 'text');
     // inputMode decimal: en el teléfono abre igual el pad numérico (FR-065).
     expect(campo).toHaveAttribute('inputmode', 'decimal');
@@ -34,7 +34,7 @@ describe('CampoDeMonto', () => {
   it('muestra el separador de miles a medida que se escribe (FR-062)', async () => {
     const usuario = userEvent.setup();
     montar(<CampoConEstado />);
-    const campo = screen.getByLabelText('Monto');
+    const campo = screen.getByLabelText(/^Monto/);
 
     await usuario.type(campo, '1234567');
 
@@ -44,7 +44,7 @@ describe('CampoDeMonto', () => {
   it('la tecla punto del pad numérico escribe una coma decimal (FR-062)', async () => {
     const usuario = userEvent.setup();
     montar(<CampoConEstado />);
-    const campo = screen.getByLabelText('Monto');
+    const campo = screen.getByLabelText(/^Monto/);
 
     await usuario.type(campo, '1234.56');
 
@@ -55,7 +55,7 @@ describe('CampoDeMonto', () => {
     const usuario = userEvent.setup();
     montar(<CampoConEstado />);
 
-    await usuario.type(screen.getByLabelText('Monto'), '1234567,89');
+    await usuario.type(screen.getByLabelText(/^Monto/), '1234567,89');
 
     expect(screen.getByTestId('api')).toHaveTextContent('1234567.89');
   });
@@ -65,7 +65,7 @@ describe('CampoDeMonto', () => {
     // dígitos siguientes se promoverían a enteros y el monto cambiaría de magnitud.
     const usuario = userEvent.setup();
     montar(<CampoConEstado decimales={0} />);
-    const campo = screen.getByLabelText('Monto');
+    const campo = screen.getByLabelText(/^Monto/);
 
     await usuario.type(campo, '1234');
     await usuario.type(campo, ',');
@@ -77,7 +77,7 @@ describe('CampoDeMonto', () => {
   it('recorta los decimales al máximo de la moneda', async () => {
     const usuario = userEvent.setup();
     montar(<CampoConEstado />);
-    const campo = screen.getByLabelText('Monto');
+    const campo = screen.getByLabelText(/^Monto/);
 
     await usuario.type(campo, '10,999');
 
@@ -90,6 +90,6 @@ describe('CampoDeMonto', () => {
     );
 
     expect(screen.getByRole('alert')).toHaveTextContent('El monto debe ser mayor a cero.');
-    expect(screen.getByLabelText('Monto')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/^Monto/)).toHaveAttribute('aria-invalid', 'true');
   });
 });

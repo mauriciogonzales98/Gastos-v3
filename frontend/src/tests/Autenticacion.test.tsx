@@ -17,8 +17,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('Login', () => {
   it('tiene una etiqueta asociada a cada campo (FR-048)', () => {
     montar(<Login />);
-    expect(screen.getByLabelText('Email')).toBeInTheDocument();
-    expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Email/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Contraseña/)).toBeInTheDocument();
   });
 
   it('se completa y envía únicamente con el teclado (AC-55)', async () => {
@@ -49,8 +49,8 @@ describe('Login', () => {
     const usuario = userEvent.setup();
     montar(<Login />);
 
-    await usuario.type(screen.getByLabelText('Email'), 'ana@ejemplo.com');
-    await usuario.type(screen.getByLabelText('Contraseña'), 'malaClave');
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'malaClave');
     await usuario.click(screen.getByRole('button', { name: /ingresar/i }));
 
     // El mensaje llega por role=alert, así que un lector de pantalla lo anuncia.
@@ -64,8 +64,8 @@ describe('Login', () => {
     const usuario = userEvent.setup();
     montar(<Login />);
 
-    await usuario.type(screen.getByLabelText('Email'), 'a@b.com');
-    await usuario.type(screen.getByLabelText('Contraseña'), 'abcdefgh');
+    await usuario.type(screen.getByLabelText(/^Email/), 'a@b.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefgh');
     await usuario.click(screen.getByRole('button', { name: /ingresar/i }));
 
     await waitFor(() => expect(fetchSimulado).toHaveBeenCalled());
@@ -86,10 +86,10 @@ describe('Registro', () => {
     const usuario = userEvent.setup();
     montar(<Registro />);
 
-    await usuario.type(screen.getByLabelText('Email'), 'ana@ejemplo.com');
-    await usuario.type(screen.getByLabelText('Contraseña'), 'abcdefg');
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefg');
 
-    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('button', { name: /crear cuenta/i })).toBeDisabled();
     expect(fetchSimulado).not.toHaveBeenCalled();
   });
@@ -98,9 +98,9 @@ describe('Registro', () => {
     const usuario = userEvent.setup();
     montar(<Registro />);
 
-    await usuario.type(screen.getByLabelText('Contraseña'), 'abcdefgh');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefgh');
 
-    expect(screen.getByLabelText('Contraseña')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByLabelText(/^Contraseña/)).not.toHaveAttribute('aria-invalid');
   });
 
   it('muestra el motivo cuando el email ya está registrado (AC-02)', async () => {
@@ -108,8 +108,8 @@ describe('Registro', () => {
     const usuario = userEvent.setup();
     montar(<Registro />);
 
-    await usuario.type(screen.getByLabelText('Email'), 'ana@ejemplo.com');
-    await usuario.type(screen.getByLabelText('Contraseña'), 'abcdefgh');
+    await usuario.type(screen.getByLabelText(/^Email/), 'ana@ejemplo.com');
+    await usuario.type(screen.getByLabelText(/^Contraseña/), 'abcdefgh');
     await usuario.click(screen.getByRole('button', { name: /crear cuenta/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe una cuenta con ese email.');

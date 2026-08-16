@@ -152,23 +152,30 @@ export default function MovimientoFormulario({ compacto = false }: { compacto?: 
   return (
     <>
       {!compacto && <h1>{editando ? 'Editar movimiento' : 'Registrar movimiento'}</h1>}
-      <form onSubmit={enviar} noValidate>
-        <fieldset>
-          <legend>Tipo</legend>
-          {(['gasto', 'ingreso'] as const).map((t) => (
-            <label key={t} className="opcion-tipo">
-              <input
-                type="radio"
-                name="tipo"
-                value={t}
-                checked={tipo === t}
+      <form onSubmit={enviar} noValidate className="formulario-rejilla">
+        {/*
+          Dos botones excluyentes en lugar de radios. `aria-pressed` es lo que comunica
+          cuál está elegido a un lector de pantalla; el color solo lo refuerza.
+          Al editar quedan deshabilitados: el tipo no es modificable (FR-020, FR-044).
+        */}
+        <div className="campo formulario-rejilla__ancho">
+          <span className="campo__etiqueta" id="etiqueta-tipo">
+            Tipo
+          </span>
+          <div className="selector-tipo" role="group" aria-labelledby="etiqueta-tipo">
+            {(['gasto', 'ingreso'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={tipo === t}
                 disabled={editando}
-                onChange={() => setTipo(t)}
-              />{' '}
-              {t === 'gasto' ? 'Gasto' : 'Ingreso'}
-            </label>
-          ))}
-        </fieldset>
+                onClick={() => setTipo(t)}
+              >
+                {t === 'gasto' ? 'Gasto' : 'Ingreso'}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <CampoDeMonto
           valor={monto}
@@ -191,35 +198,37 @@ export default function MovimientoFormulario({ compacto = false }: { compacto?: 
         />
 
         {/*
-          En modo compacto moneda, fecha y nota se pliegan: el camino rápido es monto más
-          categoría (SC-004), y los tres ya tienen un valor por defecto válido. Siguen
-          alcanzables con el teclado, porque <details> lo es (AC-55).
+          Moneda y fecha ya vienen con un valor válido, así que no llevan asterisco: no hay
+          nada que la persona tenga que completar (FR-014, FR-016).
         */}
-        <Opcionales compacto={compacto}>
-          <SelectorMoneda
-            monedas={monedas.data ?? []}
-            valor={monedaCodigo}
-            alCambiar={setMonedaCodigo}
-          />
+        <SelectorMoneda
+          monedas={monedas.data ?? []}
+          valor={monedaCodigo}
+          alCambiar={setMonedaCodigo}
+        />
 
-          {/* FR-063: control nativo, que ya resuelve formato, tipeo y calendario. */}
-          <CampoDeTexto
-            etiqueta="Fecha"
-            tipo="date"
-            valor={fecha}
-            alCambiar={setFecha}
-            max={hoyLocal()}
-          />
+        {/* FR-063: control nativo, que ya resuelve formato, tipeo y calendario. */}
+        <CampoDeTexto
+          etiqueta="Fecha"
+          tipo="date"
+          valor={fecha}
+          alCambiar={setFecha}
+          max={hoyLocal()}
+        />
 
+        <div className="formulario-rejilla__ancho">
           <CampoDeTexto
             etiqueta="Nota (opcional)"
             valor={nota}
             alCambiar={setNota}
             maxLength={LARGO_MAXIMO_NOTA + 1}
-            error={notaLarga ? `La nota no puede superar los ${LARGO_MAXIMO_NOTA} caracteres.` : undefined}
+            error={
+              notaLarga ? `La nota no puede superar los ${LARGO_MAXIMO_NOTA} caracteres.` : undefined
+            }
           />
-        </Opcionales>
+        </div>
 
+        <div className="formulario-rejilla__ancho">
         {guardar.isError && (
           <p role="alert" className="aviso--error">
             {guardar.error.message}
@@ -233,20 +242,10 @@ export default function MovimientoFormulario({ compacto = false }: { compacto?: 
         )}
 
         <button type="submit" className="boton--primario" disabled={guardar.isPending}>
-          {guardar.isPending ? 'Guardando…' : editando ? 'Guardar cambios' : 'Guardar'}
+          {guardar.isPending ? 'Guardando…' : editando ? 'Guardar cambios' : 'Registrar'}
         </button>
+        </div>
       </form>
     </>
-  );
-}
-
-/** Agrupa los campos con valor por defecto; plegados en la carga rápida, visibles al editar. */
-function Opcionales({ compacto, children }: { compacto: boolean; children: React.ReactNode }) {
-  if (!compacto) return <>{children}</>;
-  return (
-    <details>
-      <summary>Moneda, fecha y nota</summary>
-      {children}
-    </details>
   );
 }

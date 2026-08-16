@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Obligatorio from './Obligatorio';
 import { alTipear } from '../comun/formatoDeMonto';
 
 /**
@@ -35,6 +36,7 @@ export default function CampoDeMonto({
     <p className="campo">
       <label className="campo__etiqueta" htmlFor={id}>
         {etiqueta}
+        {requerido && <Obligatorio />}
       </label>
       <input
         id={id}

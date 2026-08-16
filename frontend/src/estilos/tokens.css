@@ -18,6 +18,7 @@
  */
 :root {
   --fondo: #ffffff;
+  --fondo-pagina: #eef1f5;
   --fondo-alterno: #f4f4f5;
   --texto: #1a1a1a;
   --texto-suave: #595959;
@@ -44,7 +45,7 @@
 
 body {
   margin: 0;
-  background: var(--fondo);
+  background: var(--fondo-pagina);
   color: var(--texto);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 14px;
@@ -76,6 +77,8 @@ h2 {
   min-height: 100vh;
 }
 
+/* Pegada al viewport: en una página larga, cerrar sesión y las secciones tienen que
+   seguir a mano sin volver arriba (FR-060). */
 .barra {
   width: var(--ancho-barra);
   flex-shrink: 0;
@@ -84,6 +87,10 @@ h2 {
   display: flex;
   flex-direction: column;
   padding: calc(var(--espacio) * 2) 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
 }
 
 .barra__marca {
@@ -134,10 +141,17 @@ h2 {
   background: var(--barra-activo);
 }
 
+/* El contenido se centra en la franja libre, con un ancho que no obligue a barrer la
+   cabeza de lado a lado en un monitor grande. */
 .contenido {
   flex: 1;
   padding: calc(var(--espacio) * 3);
-  max-width: 1100px;
+  min-width: 0;
+}
+
+.contenido > * {
+  max-width: 980px;
+  margin-inline: auto;
 }
 
 /* ---------- Formularios ---------- */
@@ -252,6 +266,7 @@ button:disabled {
 
 table {
   width: 100%;
+  background: var(--fondo);
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -295,10 +310,67 @@ tbody tr:hover {
 /* ---------- Bloques ---------- */
 
 .panel {
+  background: var(--fondo);
   border: 1px solid var(--borde-sutil);
   border-radius: var(--radio);
   padding: calc(var(--espacio) * 2);
   margin-bottom: calc(var(--espacio) * 3);
+}
+
+/* Formulario en rejilla: aprovecha el ancho del recuadro en vez de apilar todo. */
+.formulario-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0 calc(var(--espacio) * 2);
+  align-items: start;
+}
+
+.formulario-rejilla .campo input,
+.formulario-rejilla .campo select {
+  max-width: none;
+  width: 100%;
+}
+
+.formulario-rejilla__ancho {
+  grid-column: 1 / -1;
+}
+
+/* Marca de campo obligatorio. El asterisco es decorativo: lo que anuncia un lector de
+   pantalla es el `required` del control. */
+.campo__obligatorio {
+  color: var(--peligro);
+  margin-left: 2px;
+}
+
+/* Par de botones excluyentes, en lugar de radios sueltos. */
+/* `align-self` para que el par de botones no se estire: dentro de .campo, que es una
+   columna flex, un inline-flex igual ocuparía todo el ancho. */
+.selector-tipo {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.selector-tipo button {
+  border: none;
+  border-radius: 0;
+  padding: 6px 16px;
+}
+
+.selector-tipo button + button {
+  border-left: 1px solid var(--borde);
+}
+
+.selector-tipo button[aria-pressed='true'] {
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.selector-tipo button[aria-pressed='true']:hover:not(:disabled) {
+  background: #16406f;
 }
 
 .filtros {
@@ -333,6 +405,7 @@ tbody tr:hover {
 
 .dialogo {
   border: 1px solid var(--borde);
+  background: var(--fondo-alterno);
   border-radius: var(--radio);
   padding: calc(var(--espacio) * 2);
   background: var(--fondo-alterno);
@@ -360,7 +433,10 @@ tbody tr:hover {
 .acceso {
   max-width: 380px;
   margin: calc(var(--espacio) * 6) auto;
-  padding: 0 calc(var(--espacio) * 2);
+  padding: calc(var(--espacio) * 3);
+  background: var(--fondo);
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--radio);
 }
 
 .opcion-tipo {
@@ -390,6 +466,8 @@ details > summary {
   .barra {
     width: 100%;
     padding: var(--espacio) 0;
+    height: auto;
+    position: static;
   }
 
   .barra__nav {

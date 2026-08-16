@@ -40,7 +40,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** Espera a que los catálogos carguen y el formulario se muestre. */
 async function esperarFormulario() {
-  return screen.findByLabelText('Monto');
+  return screen.findByLabelText(/^Monto/);
 }
 
 describe('MovimientoFormulario', () => {
@@ -49,11 +49,13 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    expect(screen.getByRole('radio', { name: 'Gasto' })).toBeChecked();
+    // Dos botones excluyentes: aria-pressed comunica cuál está elegido (FR-044).
+    expect(screen.getByRole('button', { name: 'Gasto' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Ingreso' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByLabelText('Moneda')).toHaveValue('ARS');
     const hoy = new Date();
     const esperada = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-    expect(screen.getByLabelText('Fecha')).toHaveValue(esperada);
+    expect(screen.getByLabelText(/^Fecha/)).toHaveValue(esperada);
   });
 
   it('cambiar el tipo repuebla el selector de categoría (FR-044, AC-10)', async () => {
@@ -65,7 +67,7 @@ describe('MovimientoFormulario', () => {
     expect(await screen.findByRole('option', { name: 'Comida' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Sueldo' })).not.toBeInTheDocument();
 
-    await usuario.click(screen.getByRole('radio', { name: 'Ingreso' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ingreso' }));
 
     expect(await screen.findByRole('option', { name: 'Sueldo' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Comida' })).not.toBeInTheDocument();
@@ -77,9 +79,9 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '1234,56');
-    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.type(screen.getByLabelText(/^Monto/), '1234,56');
+    await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1');
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     await waitFor(() => {
       const post = fetchSimulado.mock.calls.find(([, o]) => o?.method === 'POST');
@@ -110,17 +112,17 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '500');
-    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.type(screen.getByLabelText(/^Monto/), '500');
+    await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1');
     await usuario.type(screen.getByLabelText('Nota (opcional)'), 'almuerzo');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Movimiento guardado.');
 
     // Monto y nota se vacían; el resto conserva lo último usado.
-    expect(screen.getByLabelText('Monto')).toHaveValue('');
+    expect(screen.getByLabelText(/^Monto/)).toHaveValue('');
     expect(screen.getByLabelText('Nota (opcional)')).toHaveValue('');
-    expect(screen.getByLabelText('Categoría')).toHaveValue('1');
+    expect(screen.getByLabelText(/^Categoría/)).toHaveValue('1');
     expect(screen.getByLabelText('Moneda')).toHaveValue('ARS');
   });
 
@@ -130,9 +132,9 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '1');
-    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.type(screen.getByLabelText(/^Monto/), '1');
+    await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1');
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('El monto debe ser mayor a cero.');
   });
@@ -143,8 +145,8 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '500');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.type(screen.getByLabelText(/^Monto/), '500');
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
     // No alcanza con que no envíe: tiene que decir por qué. Sin esta línea, un formulario
@@ -158,10 +160,10 @@ describe('MovimientoFormulario', () => {
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '500');
-    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.type(screen.getByLabelText(/^Monto/), '500');
+    await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1');
     await usuario.type(screen.getByLabelText('Nota (opcional)'), 'a'.repeat(121));
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(/120 caracteres/);
     expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
@@ -184,10 +186,10 @@ describe('MovimientoFormulario — motivo del rechazo en el cliente (FR-022, FR-
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.selectOptions(await screen.findByLabelText(/^Categoría/), '1');
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
-    expect(screen.getByLabelText('Monto')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/^Monto/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent(/monto/i);
   });
 
@@ -197,10 +199,10 @@ describe('MovimientoFormulario — motivo del rechazo en el cliente (FR-022, FR-
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.type(screen.getByLabelText('Monto'), '500');
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.type(screen.getByLabelText(/^Monto/), '500');
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
-    expect(screen.getByLabelText('Categoría')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/^Categoría/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent(/categoría/i);
   });
 
@@ -210,7 +212,7 @@ describe('MovimientoFormulario — motivo del rechazo en el cliente (FR-022, FR-
     montar(<MovimientoFormulario />);
     await esperarFormulario();
 
-    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+    await usuario.click(screen.getByRole('button', { name: /^registrar$/i }));
 
     expect(screen.getAllByRole('alert')).toHaveLength(2);
   });
@@ -243,11 +245,11 @@ describe('MovimientoFormulario — edición (FR-020, FR-049)', () => {
     simularEdicion();
     montar(<MovimientoFormulario />, { ruta: '/movimientos/7/editar', patron: '/movimientos/:id/editar' });
 
-    expect(await screen.findByLabelText('Monto')).toHaveValue('1.234,56');
+    expect(await screen.findByLabelText(/^Monto/)).toHaveValue('1.234,56');
     expect(screen.getByLabelText('Nota (opcional)')).toHaveValue('original');
-    expect(screen.getByLabelText('Fecha')).toHaveValue('2026-08-10');
-    expect(screen.getByRole('radio', { name: 'Gasto' })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: 'Ingreso' })).toBeDisabled();
+    expect(screen.getByLabelText(/^Fecha/)).toHaveValue('2026-08-10');
+    expect(screen.getByRole('button', { name: 'Gasto' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Ingreso' })).toBeDisabled();
   });
 
   it('muestra la categoría vigente aunque esté dada de baja, marcada como tal (FR-049)', async () => {
@@ -257,14 +259,14 @@ describe('MovimientoFormulario — edición (FR-020, FR-049)', () => {
     // Sin esto el selector no podría representar el valor actual y el movimiento quedaría
     // inutilizable, en contra de FR-020.
     expect(await screen.findByRole('option', { name: /Mascotas \(dada de baja\)/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('Categoría')).toHaveValue('99');
+    expect(screen.getByLabelText(/^Categoría/)).toHaveValue('99');
   });
 
   it('guarda con PUT y sin el tipo en el cuerpo (FR-044)', async () => {
     simularEdicion();
     const usuario = userEvent.setup();
     montar(<MovimientoFormulario />, { ruta: '/movimientos/7/editar', patron: '/movimientos/:id/editar' });
-    await screen.findByLabelText('Monto');
+    await screen.findByLabelText(/^Monto/);
 
     await usuario.click(screen.getByRole('button', { name: /guardar cambios/i }));
 

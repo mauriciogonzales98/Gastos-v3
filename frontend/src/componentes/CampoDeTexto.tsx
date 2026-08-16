@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Obligatorio from './Obligatorio';
 
 /**
  * Campo con etiqueta asociada y error anunciado. FR-048 exige etiqueta por control y foco
@@ -25,6 +26,7 @@ export default function CampoDeTexto({
     <p className="campo">
       <label className="campo__etiqueta" htmlFor={id}>
         {etiqueta}
+        {resto.required && <Obligatorio />}
       </label>
       <input
         id={id}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Obligatorio from './Obligatorio';
 import type { Categoria } from '../api/catalogos';
 
 /**
@@ -23,6 +24,7 @@ export default function SelectorCategoria({
     <p className="campo">
       <label className="campo__etiqueta" htmlFor={id}>
         Categoría
+        <Obligatorio />
       </label>
       <select
         id={id}
