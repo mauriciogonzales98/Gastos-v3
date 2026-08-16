@@ -29,7 +29,7 @@ export default function Categorias() {
       <fieldset>
         <legend>Tipo</legend>
         {(['gasto', 'ingreso'] as const).map((t) => (
-          <label key={t} style={{ marginRight: 'var(--espacio)' }}>
+          <label key={t} className="opcion-tipo">
             <input
               type="radio"
               name="tipo"
@@ -55,7 +55,7 @@ export default function Categorias() {
           maxLength={60}
           error={crear.isError ? crear.error.message : undefined}
         />
-        <button type="submit" disabled={crear.isPending || !nombre.trim()}>
+        <button type="submit" className="boton--primario" disabled={crear.isPending || !nombre.trim()}>
           {crear.isPending ? 'Creando…' : 'Crear categoría'}
         </button>
       </form>
@@ -115,7 +115,7 @@ export default function Categorias() {
                     se pueden tocar.
                   */}
                   {c.esDelSistema ? (
-                    <span style={{ color: 'var(--texto-suave)' }}>No se modifica</span>
+                    <span className="aviso">No se modifica</span>
                   ) : editando?.id === c.id ? (
                     <>
                       <button
@@ -156,9 +156,9 @@ export default function Categorias() {
 
       {renombrar.isError && <p role="alert">{renombrar.error.message}</p>}
 
-      <p style={{ color: 'var(--texto-suave)' }}>
+      <p className="aviso">
         Dar de baja una categoría deja de ofrecerla al cargar y al filtrar, pero los
-        movimientos que la usan conservan su nombre y siguen sumando en el dashboard.
+        movimientos que la usan conservan su nombre y siguen sumando en el Resumen.
       </p>
     </>
   );

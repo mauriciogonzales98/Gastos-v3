@@ -18,13 +18,7 @@ export default function ConfirmarEliminacion({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirmar-titulo"
-      style={{
-        border: '1px solid var(--borde)',
-        borderRadius: 'var(--radio)',
-        padding: 'calc(var(--espacio) * 2)',
-        background: 'var(--fondo-alterno)',
-        marginBottom: 'var(--espacio)',
-      }}
+      className="dialogo"
     >
       <p id="confirmar-titulo">
         ¿Eliminar <strong>{descripcion}</strong>? Esta acción no se puede deshacer.

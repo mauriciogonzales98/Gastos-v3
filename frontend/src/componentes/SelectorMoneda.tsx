@@ -17,8 +17,10 @@ export default function SelectorMoneda({
   const id = useId();
 
   return (
-    <p style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <label htmlFor={id}>Moneda</label>
+    <p className="campo">
+      <label className="campo__etiqueta" htmlFor={id}>
+        Moneda
+      </label>
       <select id={id} value={valor} onChange={(e) => alCambiar(e.target.value)}>
         {monedas.map((m) => (
           // El nombre para mostrar, no el código: es el mismo que usa el listado (FR-026).

@@ -1,8 +1,17 @@
 import { useState } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend } from 'recharts';
 import { useMonedas, type Moneda } from '../api/catalogos';
 import { useDashboard, type FiltrosDashboard, type TotalPorCategoria } from '../api/dashboard';
-import { formatearMonto, formatearConMoneda } from '../comun/formatoDeMonto';
+import { formatearMonto } from '../comun/formatoDeMonto';
+
+/**
+ * Pantalla "Resumen": gastos por categoría y balance por moneda, con filtros propios,
+ * independientes de los del listado.
+ *
+ * En el código el nombre sigue siendo "dashboard" —el endpoint, la clave de caché y los
+ * hooks— para no confundirlo con `/api/resumen`, que devuelve los totales del mes actual y
+ * alimenta la pantalla Principal. Son dos cosas distintas con nombres parecidos.
+ */
 
 /**
  * Paleta del gráfico. El color **no** es el único medio de identificar una categoría: cada
@@ -10,7 +19,7 @@ import { formatearMonto, formatearConMoneda } from '../comun/formatoDeMonto';
  */
 const COLORES = ['#1a4f8a', '#0f5132', '#8a4b1a', '#5a1a8a', '#8a1a4f', '#1a7a8a', '#4a4a4a'];
 
-export default function Dashboard() {
+export default function Resumen() {
   const [filtros, setFiltros] = useState<FiltrosDashboard>({});
   const monedas = useMonedas();
   const dashboard = useDashboard(filtros);
@@ -27,9 +36,9 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1>Dashboard</h1>
+      <h1>Resumen</h1>
 
-      <form aria-label="Filtros del dashboard" onSubmit={(e) => e.preventDefault()}>
+      <form className="filtros" aria-label="Filtros del dashboard" onSubmit={(e) => e.preventDefault()}>
         <label>
           Desde{' '}
           <input
@@ -84,20 +93,24 @@ export default function Dashboard() {
               // AC-31: sin datos se dice, con ceros más abajo; nunca un error.
               <p>Sin datos para el período filtrado.</p>
             ) : (
-              <>
-                <div style={{ width: '100%', height: 260 }} aria-hidden="true">
+              <div className="grafico-y-tabla">
+                <div className="grafico" aria-hidden="true">
                   <ResponsiveContainer>
                     <PieChart>
                       <Pie
                         data={delGrafico.map((g) => ({ name: g.categoriaNombre, value: Number(g.total) }))}
                         dataKey="value"
                         nameKey="name"
-                        outerRadius="80%"
+                        outerRadius="70%"
+                        /* Sin animación: no aporta nada acá y hace que la primera pintura
+                           muestre una torta a medio dibujar. */
+                        isAnimationActive={false}
                       >
                         {delGrafico.map((g, i) => (
                           <Cell key={g.categoriaId} fill={COLORES[i % COLORES.length]} />
                         ))}
                       </Pie>
+                      <Legend />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -107,12 +120,14 @@ export default function Dashboard() {
                   acceso a los totales, y cada categoría debe ser identificable sin depender
                   del color ni del mouse (FR-050).
                 */}
+                <div className="tabla-desplazable">
                 <table>
                   <caption>Totales por categoría y moneda</caption>
                   <thead>
                     <tr>
                       <th scope="col">Categoría</th>
-                      <th scope="col">Total</th>
+                      <th scope="col" className="monto">Total</th>
+                      <th scope="col">Moneda</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -121,20 +136,23 @@ export default function Dashboard() {
                       return (
                         <tr key={`${g.categoriaId}-${g.monedaCodigo}`}>
                           <td>{g.categoriaNombre}</td>
-                          <td>
-                            {moneda ? formatearConMoneda(g.total, moneda) : g.total}
+                          <td className="monto">
+                            {formatearMonto(g.total, moneda?.decimales ?? 2)}
                           </td>
+                          <td>{moneda?.nombreParaMostrar ?? g.monedaCodigo}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-              </>
+                </div>
+              </div>
             )}
           </section>
 
           <section aria-labelledby="titulo-balance">
             <h2 id="titulo-balance">Balance por moneda</h2>
+            <div className="tabla-desplazable">
             <table>
               <caption>Ingresos, gastos y balance de cada moneda</caption>
               <thead>
@@ -153,13 +171,13 @@ export default function Dashboard() {
                   return (
                     <tr key={b.monedaCodigo}>
                       <td>{moneda?.nombreParaMostrar ?? b.monedaCodigo}</td>
-                      <td>{formatearMonto(b.totalIngresos, decimales)}</td>
-                      <td>{formatearMonto(b.totalGastos, decimales)}</td>
+                      <td className="monto">{formatearMonto(b.totalIngresos, decimales)}</td>
+                      <td className="monto">{formatearMonto(b.totalGastos, decimales)}</td>
                       {/*
                         FR-059: el signo va explícito y el negativo se distingue por algo
                         más que el color — la palabra "en rojo" lo dice sin depender de él.
                       */}
-                      <td style={{ color: negativo ? 'var(--peligro)' : undefined }}>
+                      <td className={`monto${negativo ? ' monto--negativo' : ''}`}>
                         {formatearMonto(b.balance, decimales)}
                         {negativo && ' (en rojo)'}
                       </td>
@@ -168,6 +186,7 @@ export default function Dashboard() {
                 })}
               </tbody>
             </table>
+            </div>
           </section>
         </>
       )}

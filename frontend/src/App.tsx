@@ -6,8 +6,8 @@ import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import MovimientoFormulario from './paginas/MovimientoFormulario';
 import Movimientos from './paginas/Movimientos';
-import Dashboard from './paginas/Dashboard';
-import Inicio from './paginas/Inicio';
+import Resumen from './paginas/Resumen';
+import Principal from './paginas/Principal';
 import Categorias from './paginas/Categorias';
 
 /**
@@ -39,11 +39,12 @@ export default function App() {
       <Route path="/registro" element={<Registro />} />
 
       {/* FR-060: la pantalla principal es el destino tras autenticar. */}
-      <Route path="/" element={<RutaProtegida><Inicio /></RutaProtegida>} />
+      <Route path="/" element={<RutaProtegida><Principal /></RutaProtegida>} />
       <Route path="/movimientos" element={<RutaProtegida><Movimientos /></RutaProtegida>} />
-      <Route path="/movimientos/nuevo" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
+      {/* El alta vive en Principal; la ruta vieja redirige para no dejar enlaces muertos. */}
+      <Route path="/movimientos/nuevo" element={<Navigate to="/" replace />} />
       <Route path="/movimientos/:id/editar" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
-      <Route path="/dashboard" element={<RutaProtegida><Dashboard /></RutaProtegida>} />
+      <Route path="/resumen" element={<RutaProtegida><Resumen /></RutaProtegida>} />
       <Route path="/categorias" element={<RutaProtegida><Categorias /></RutaProtegida>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

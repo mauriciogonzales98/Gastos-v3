@@ -16,7 +16,7 @@ export default function Registro() {
   const largoInvalido = contrasena.length > 0 && (contrasena.length < 8 || contrasena.length > 128);
 
   return (
-    <main style={{ maxWidth: 380, margin: '0 auto', padding: 'calc(var(--espacio) * 3)' }}>
+    <main className="acceso">
       <h1>Crear cuenta</h1>
       <form
         onSubmit={(e) => {
@@ -46,15 +46,15 @@ export default function Registro() {
           required
           error={largoInvalido ? AYUDA_CONTRASENA : undefined}
         />
-        {!largoInvalido && <p style={{ color: 'var(--texto-suave)' }}>{AYUDA_CONTRASENA}</p>}
+        {!largoInvalido && <p className="campo__ayuda">{AYUDA_CONTRASENA}</p>}
 
         {registro.isError && (
-          <p role="alert" style={{ color: 'var(--peligro)' }}>
+          <p role="alert" className="aviso--error">
             {registro.error.message}
           </p>
         )}
 
-        <button type="submit" disabled={registro.isPending || largoInvalido}>
+        <button type="submit" className="boton--primario" disabled={registro.isPending || largoInvalido}>
           {registro.isPending ? 'Creando…' : 'Crear cuenta'}
         </button>
       </form>

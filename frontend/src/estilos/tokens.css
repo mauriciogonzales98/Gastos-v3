@@ -1,14 +1,20 @@
 /*
- * Tokens de color. Todos los pares texto/fondo cumplen contraste AA: 4.5:1 en texto
- * normal y 3:1 en texto grande y componentes (FR-048).
+ * Sistema de estilos. Sobrio y denso: prioriza ver muchos datos de un vistazo, con la
+ * jerarquía dada por tipografía y espaciado antes que por color.
  *
- * Contrastes verificados sobre --fondo (#ffffff):
+ * Todos los pares texto/fondo cumplen contraste AA: 4.5:1 en texto normal y 3:1 en texto
+ * grande y componentes (FR-048). Los valores están medidos, no estimados.
+ *
+ * Contrastes sobre --fondo (#ffffff):
  *   --texto        #1a1a1a  → 17.4:1
  *   --texto-suave  #595959  →  7.0:1
  *   --borde        #767676  →  4.5:1 (componentes, supera el 3:1 exigido)
  *   --peligro      #b3261e  →  6.5:1
  *   --exito        #0f5132  →  9.4:1
  *   --acento       #1a4f8a  →  8.3:1
+ * Sobre --barra-fondo (#1f2937):
+ *   --barra-texto  #e5e7eb  → 11.9:1
+ *   --barra-suave  #9aa4b2  →  5.9:1
  */
 :root {
   --fondo: #ffffff;
@@ -16,13 +22,24 @@
   --texto: #1a1a1a;
   --texto-suave: #595959;
   --borde: #767676;
+  --borde-sutil: #d4d4d8;
   --acento: #1a4f8a;
   --acento-texto: #ffffff;
   --peligro: #b3261e;
   --exito: #0f5132;
 
+  --barra-fondo: #1f2937;
+  --barra-texto: #e5e7eb;
+  --barra-suave: #9aa4b2;
+  --barra-activo: #2d3c50;
+
   --espacio: 8px;
-  --radio: 6px;
+  --radio: 4px;
+  --ancho-barra: 200px;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -30,12 +47,370 @@ body {
   background: var(--fondo);
   color: var(--texto);
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-/* Foco siempre visible: exigido por FR-048, no es decorativo. */
+/* Foco siempre visible: es un requisito (FR-048), no una decoración. */
 :focus-visible {
-  outline: 3px solid var(--acento);
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 calc(var(--espacio) * 2);
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: calc(var(--espacio) * 3) 0 var(--espacio);
+}
+
+/* ---------- Estructura con barra lateral ---------- */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.barra {
+  width: var(--ancho-barra);
+  flex-shrink: 0;
+  background: var(--barra-fondo);
+  color: var(--barra-texto);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--espacio) * 2) 0;
+}
+
+.barra__marca {
+  font-weight: 600;
+  padding: 0 calc(var(--espacio) * 2) calc(var(--espacio) * 2);
+  border-bottom: 1px solid var(--barra-activo);
+}
+
+.barra__nav {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio) 0;
+  flex: 1;
+}
+
+.barra__enlace {
+  color: var(--barra-suave);
+  text-decoration: none;
+  padding: var(--espacio) calc(var(--espacio) * 2);
+  border-left: 3px solid transparent;
+}
+
+.barra__enlace:hover {
+  color: var(--barra-texto);
+  background: var(--barra-activo);
+}
+
+.barra__enlace.activo {
+  color: var(--barra-texto);
+  background: var(--barra-activo);
+  border-left-color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.barra__pie {
+  padding: var(--espacio) calc(var(--espacio) * 2) 0;
+  border-top: 1px solid var(--barra-activo);
+}
+
+.barra__salir {
+  background: none;
+  border: 1px solid var(--barra-suave);
+  color: var(--barra-texto);
+  width: 100%;
+}
+
+.barra__salir:hover {
+  background: var(--barra-activo);
+}
+
+.contenido {
+  flex: 1;
+  padding: calc(var(--espacio) * 3);
+  max-width: 1100px;
+}
+
+/* ---------- Formularios ---------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 calc(var(--espacio) * 1.5);
+}
+
+.campo__etiqueta {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.campo__error {
+  font-size: 12px;
+  color: var(--peligro);
+}
+
+.campo__ayuda {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+input,
+select {
+  font: inherit;
+  /* Un campo de monto de 1000 px es incómodo de leer y de apuntar: se acota. */
+  max-width: 360px;
+  padding: 6px 8px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
+  border-color: var(--peligro);
+}
+
+input:disabled,
+select:disabled {
+  background: var(--fondo-alterno);
+  color: var(--texto-suave);
+}
+
+fieldset {
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--radio);
+  padding: var(--espacio) calc(var(--espacio) * 1.5);
+  margin: 0 0 calc(var(--espacio) * 1.5);
+}
+
+legend {
+  font-size: 12px;
+  color: var(--texto-suave);
+  padding: 0 4px;
+}
+
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--fondo);
+  color: var(--texto);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--fondo-alterno);
+}
+
+button:disabled {
+  color: var(--texto-suave);
+  cursor: not-allowed;
+}
+
+.boton--enlace {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--acento);
+  text-decoration: none;
+}
+
+.boton--enlace:hover {
+  background: var(--fondo-alterno);
+}
+
+.boton--primario {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.boton--primario:hover:not(:disabled) {
+  background: #16406f;
+}
+
+.boton--primario:disabled {
+  background: var(--fondo-alterno);
+  border-color: var(--borde-sutil);
+}
+
+/* ---------- Tablas densas ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  text-align: left;
+  font-size: 12px;
+  color: var(--texto-suave);
+  padding-bottom: 4px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--borde-sutil);
+}
+
+th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  border-bottom-color: var(--borde);
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: var(--fondo-alterno);
+}
+
+/* Los montos se leen comparando: alineados a la derecha y con cifras de ancho fijo. */
+.monto {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.monto--negativo {
+  color: var(--peligro);
+}
+
+/* ---------- Bloques ---------- */
+
+.panel {
+  border: 1px solid var(--borde-sutil);
+  border-radius: var(--radio);
+  padding: calc(var(--espacio) * 2);
+  margin-bottom: calc(var(--espacio) * 3);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio);
+  align-items: flex-end;
+  margin-bottom: calc(var(--espacio) * 2);
+}
+
+.filtros .campo {
+  margin: 0;
+}
+
+.acciones {
+  display: flex;
+  gap: var(--espacio);
+  align-items: center;
+}
+
+.aviso {
+  color: var(--texto-suave);
+}
+
+.aviso--error {
+  color: var(--peligro);
+}
+
+.aviso--exito {
+  color: var(--exito);
+}
+
+.dialogo {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: calc(var(--espacio) * 2);
+  background: var(--fondo-alterno);
+  margin-bottom: calc(var(--espacio) * 2);
+}
+
+/* Toda tabla se desplaza dentro de su caja; la página nunca se desplaza en horizontal. */
+.tabla-desplazable {
+  overflow-x: auto;
+}
+
+.grafico-y-tabla {
+  display: flex;
+  gap: calc(var(--espacio) * 3);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.grafico-y-tabla > :last-child {
+  flex: 1;
+  min-width: 280px;
+}
+
+/* Pantallas de acceso: angostas y centradas, sin barra lateral. */
+.acceso {
+  max-width: 380px;
+  margin: calc(var(--espacio) * 6) auto;
+  padding: 0 calc(var(--espacio) * 2);
+}
+
+.opcion-tipo {
+  margin-right: calc(var(--espacio) * 2);
+}
+
+details > summary {
+  cursor: pointer;
+  color: var(--texto-suave);
+  font-size: 12px;
+  margin-bottom: var(--espacio);
+}
+
+.grafico {
+  width: 280px;
+  height: 200px;
+  flex-shrink: 0;
+}
+
+/* ---------- Pantallas angostas (FR-065) ---------- */
+
+@media (max-width: 700px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .barra {
+    width: 100%;
+    padding: var(--espacio) 0;
+  }
+
+  .barra__nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0;
+  }
+
+  .barra__enlace {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+
+  .barra__enlace.activo {
+    border-left-color: transparent;
+    border-bottom-color: var(--acento-texto);
+  }
+
+  .contenido {
+    padding: calc(var(--espacio) * 2);
+  }
+
 }

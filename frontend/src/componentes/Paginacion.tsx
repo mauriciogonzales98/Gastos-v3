@@ -18,7 +18,7 @@ export default function Paginacion({
   const hasta = Math.min(pagina * tamanoPagina, total);
 
   return (
-    <nav aria-label="Paginación" style={{ display: 'flex', gap: 'var(--espacio)', alignItems: 'center' }}>
+    <nav aria-label="Paginación" className="acciones">
       <button type="button" onClick={() => alCambiar(pagina - 1)} disabled={pagina <= 1}>
         Anterior
       </button>

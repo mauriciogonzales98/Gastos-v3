@@ -60,10 +60,12 @@ describe('Movimientos', () => {
     simular();
     montar(<Movimientos />);
 
-    expect(await screen.findByText('1.234,56 Peso argentino')).toBeInTheDocument();
-    // Acotado a la tabla: "Comida" también figura como opción del filtro de categoría.
-    const tabla = screen.getByRole('table');
-    expect(within(tabla).getByText('Comida')).toBeInTheDocument();
+    const tabla = await screen.findByRole('table');
+    const fila = within(tabla).getByRole('row', { name: /1\.234,56/ });
+    // Monto y moneda en columnas separadas; FR-026 exige el nombre para mostrar.
+    expect(within(fila).getByText('1.234,56')).toBeInTheDocument();
+    expect(within(fila).getByText('Peso argentino')).toBeInTheDocument();
+    expect(within(fila).getByText('Comida')).toBeInTheDocument();
   });
 
   it('la nota se muestra como texto, sin interpretar marcado (FR-061)', async () => {
@@ -79,7 +81,7 @@ describe('Movimientos', () => {
     simular({ total: 120 });
     const usuario = userEvent.setup();
     montar(<Movimientos />);
-    await screen.findByText('1.234,56 Peso argentino');
+    await screen.findByText('1.234,56');
 
     await usuario.click(screen.getByRole('button', { name: 'Siguiente' }));
     await waitFor(() => expect(consultas.some((c) => c.includes('pagina=2'))).toBe(true));
@@ -97,7 +99,7 @@ describe('Movimientos', () => {
     simular({ total: 120 });
     const usuario = userEvent.setup();
     montar(<Movimientos />);
-    await screen.findByText('1.234,56 Peso argentino');
+    await screen.findByText('1.234,56');
 
     await usuario.selectOptions(screen.getByLabelText(/moneda/i), 'USD');
     await waitFor(() => expect(consultas.at(-1)).toContain('monedaCodigo=USD'));
@@ -122,7 +124,7 @@ describe('Movimientos', () => {
     simular();
     const usuario = userEvent.setup();
     montar(<Movimientos />);
-    await screen.findByText('1.234,56 Peso argentino');
+    await screen.findByText('1.234,56');
 
     expect(screen.queryByRole('button', { name: /limpiar filtros/i })).not.toBeInTheDocument();
 
@@ -143,7 +145,7 @@ describe('Movimientos', () => {
     simular();
     const usuario = userEvent.setup();
     montar(<Movimientos />);
-    await screen.findByText('1.234,56 Peso argentino');
+    await screen.findByText('1.234,56');
 
     await usuario.click(screen.getByRole('button', { name: 'Eliminar' }));
 
@@ -157,14 +159,14 @@ describe('Movimientos', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     // Cancelar no manda ningún DELETE: el movimiento permanece.
     expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'DELETE')).toBe(false);
-    expect(screen.getByText('1.234,56 Peso argentino')).toBeInTheDocument();
+    expect(screen.getByText('1.234,56')).toBeInTheDocument();
   });
 
   it('confirmar la eliminación manda el DELETE del movimiento correcto', async () => {
     simular();
     const usuario = userEvent.setup();
     montar(<Movimientos />);
-    await screen.findByText('1.234,56 Peso argentino');
+    await screen.findByText('1.234,56');
 
     await usuario.click(screen.getByRole('button', { name: 'Eliminar' }));
     const dialogo = screen.getByRole('alertdialog');

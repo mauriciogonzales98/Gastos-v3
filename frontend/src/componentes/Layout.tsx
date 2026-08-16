@@ -2,9 +2,20 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 
 /**
- * Estructura común de las pantallas autenticadas. La navegación cubre las cinco pantallas
- * más el cierre de sesión, alcanzables desde cualquier lugar (FR-060).
+ * Estructura de las pantallas autenticadas: barra lateral fija a la izquierda y contenido
+ * a la derecha.
+ *
+ * Las cuatro secciones y el cierre de sesión están siempre visibles, que es lo que exige
+ * FR-060. En pantalla angosta la barra pasa arriba y se desplaza en horizontal, sin
+ * esconderse detrás de un menú: un elemento oculto deja de ser alcanzable de un vistazo.
  */
+const SECCIONES = [
+  { a: '/', texto: 'Principal' },
+  { a: '/movimientos', texto: 'Movimientos' },
+  { a: '/resumen', texto: 'Resumen' },
+  { a: '/categorias', texto: 'Categorías' },
+] as const;
+
 export default function Layout({
   children,
   alCerrarSesion,
@@ -13,30 +24,32 @@ export default function Layout({
   alCerrarSesion: () => void;
 }) {
   return (
-    <div>
-      <header
-        style={{
-          borderBottom: `1px solid var(--borde)`,
-          padding: 'var(--espacio)',
-          display: 'flex',
-          gap: 'calc(var(--espacio) * 2)',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-        }}
-      >
-        <strong>Gestión de Gastos</strong>
-        <nav aria-label="Principal" style={{ display: 'flex', gap: 'var(--espacio)' }}>
-          <NavLink to="/">Inicio</NavLink>
-          <NavLink to="/movimientos">Movimientos</NavLink>
-          <NavLink to="/movimientos/nuevo">Registrar</NavLink>
-          <NavLink to="/dashboard">Dashboard</NavLink>
-          <NavLink to="/categorias">Categorías</NavLink>
+    <div className="app">
+      <div className="barra">
+        <div className="barra__marca">Gestión de Gastos</div>
+
+        <nav className="barra__nav" aria-label="Secciones">
+          {SECCIONES.map((s) => (
+            <NavLink
+              key={s.a}
+              to={s.a}
+              // `end` solo en la raíz: sin eso, "Principal" quedaría activo en toda ruta.
+              end={s.a === '/'}
+              className={({ isActive }) => `barra__enlace${isActive ? ' activo' : ''}`}
+            >
+              {s.texto}
+            </NavLink>
+          ))}
         </nav>
-        <button type="button" onClick={alCerrarSesion} style={{ marginLeft: 'auto' }}>
-          Cerrar sesión
-        </button>
-      </header>
-      <main style={{ padding: 'calc(var(--espacio) * 2)' }}>{children}</main>
+
+        <div className="barra__pie">
+          <button type="button" className="barra__salir" onClick={alCerrarSesion}>
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <main className="contenido">{children}</main>
     </div>
   );
 }

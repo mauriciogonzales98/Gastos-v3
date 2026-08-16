@@ -20,7 +20,7 @@ function hoyLocal(): string {
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
-export default function MovimientoFormulario() {
+export default function MovimientoFormulario({ compacto = false }: { compacto?: boolean } = {}) {
   const { id } = useParams();
   const idMovimiento = id ? Number(id) : undefined;
   const editando = idMovimiento !== undefined;
@@ -151,12 +151,12 @@ export default function MovimientoFormulario() {
 
   return (
     <>
-      <h1>{editando ? 'Editar movimiento' : 'Registrar movimiento'}</h1>
+      {!compacto && <h1>{editando ? 'Editar movimiento' : 'Registrar movimiento'}</h1>}
       <form onSubmit={enviar} noValidate>
         <fieldset>
           <legend>Tipo</legend>
           {(['gasto', 'ingreso'] as const).map((t) => (
-            <label key={t} style={{ marginRight: 'var(--espacio)' }}>
+            <label key={t} className="opcion-tipo">
               <input
                 type="radio"
                 name="tipo"
@@ -190,45 +190,63 @@ export default function MovimientoFormulario() {
           error={motivos.categoria}
         />
 
-        <SelectorMoneda
-          monedas={monedas.data ?? []}
-          valor={monedaCodigo}
-          alCambiar={setMonedaCodigo}
-        />
+        {/*
+          En modo compacto moneda, fecha y nota se pliegan: el camino rápido es monto más
+          categoría (SC-004), y los tres ya tienen un valor por defecto válido. Siguen
+          alcanzables con el teclado, porque <details> lo es (AC-55).
+        */}
+        <Opcionales compacto={compacto}>
+          <SelectorMoneda
+            monedas={monedas.data ?? []}
+            valor={monedaCodigo}
+            alCambiar={setMonedaCodigo}
+          />
 
-        {/* FR-063: control nativo, que ya resuelve formato, tipeo y calendario. */}
-        <CampoDeTexto
-          etiqueta="Fecha"
-          tipo="date"
-          valor={fecha}
-          alCambiar={setFecha}
-          max={hoyLocal()}
-        />
+          {/* FR-063: control nativo, que ya resuelve formato, tipeo y calendario. */}
+          <CampoDeTexto
+            etiqueta="Fecha"
+            tipo="date"
+            valor={fecha}
+            alCambiar={setFecha}
+            max={hoyLocal()}
+          />
 
-        <CampoDeTexto
-          etiqueta="Nota (opcional)"
-          valor={nota}
-          alCambiar={setNota}
-          maxLength={LARGO_MAXIMO_NOTA + 1}
-          error={notaLarga ? `La nota no puede superar los ${LARGO_MAXIMO_NOTA} caracteres.` : undefined}
-        />
+          <CampoDeTexto
+            etiqueta="Nota (opcional)"
+            valor={nota}
+            alCambiar={setNota}
+            maxLength={LARGO_MAXIMO_NOTA + 1}
+            error={notaLarga ? `La nota no puede superar los ${LARGO_MAXIMO_NOTA} caracteres.` : undefined}
+          />
+        </Opcionales>
 
         {guardar.isError && (
-          <p role="alert" style={{ color: 'var(--peligro)' }}>
+          <p role="alert" className="aviso--error">
             {guardar.error.message}
           </p>
         )}
 
         {confirmacion && (
-          <p role="status" style={{ color: 'var(--exito)' }}>
+          <p role="status" className="aviso--exito">
             {confirmacion}
           </p>
         )}
 
-        <button type="submit" disabled={guardar.isPending}>
+        <button type="submit" className="boton--primario" disabled={guardar.isPending}>
           {guardar.isPending ? 'Guardando…' : editando ? 'Guardar cambios' : 'Guardar'}
         </button>
       </form>
     </>
+  );
+}
+
+/** Agrupa los campos con valor por defecto; plegados en la carga rápida, visibles al editar. */
+function Opcionales({ compacto, children }: { compacto: boolean; children: React.ReactNode }) {
+  if (!compacto) return <>{children}</>;
+  return (
+    <details>
+      <summary>Moneda, fecha y nota</summary>
+      {children}
+    </details>
   );
 }

@@ -2,9 +2,15 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMonedas, useCategorias } from '../api/catalogos';
 import { useMovimientos, useEliminarMovimiento, type Filtros } from '../api/movimientos';
-import { formatearConMoneda } from '../comun/formatoDeMonto';
+import { formatearMonto, formatearConMoneda } from '../comun/formatoDeMonto';
 import ConfirmarEliminacion from '../componentes/ConfirmarEliminacion';
 import Paginacion from '../componentes/Paginacion';
+
+/** "2026-08-16" → "16/08/2026", sin construir un Date para no correr la zona horaria. */
+function fechaCorta(iso: string): string {
+  const [anio, mes, dia] = iso.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
 
 /** Filtros por defecto: mes actual, todas las categorías, todas las monedas (FR-025, AC-25). */
 const FILTROS_INICIALES: Filtros = { pagina: 1 };
@@ -37,9 +43,15 @@ export default function Movimientos() {
 
   return (
     <>
-      <h1>Movimientos</h1>
+      <div className="acciones" style={{ justifyContent: 'space-between' }}>
+        <h1>Movimientos</h1>
+        {/* El alta vive en Principal; desde acá se llega en un clic. */}
+        <Link to="/" className="boton--enlace">
+          Registrar movimiento
+        </Link>
+      </div>
 
-      <form aria-label="Filtros" onSubmit={(e) => e.preventDefault()}>
+      <form className="filtros" aria-label="Filtros" onSubmit={(e) => e.preventDefault()}>
         <label>
           Desde{' '}
           <input
@@ -118,6 +130,7 @@ export default function Movimientos() {
 
       {movimientos.data && (
         <>
+          <div className="tabla-desplazable">
           <table>
             <caption>Movimientos del período filtrado</caption>
             <thead>
@@ -125,7 +138,8 @@ export default function Movimientos() {
                 <th scope="col">Fecha</th>
                 <th scope="col">Tipo</th>
                 <th scope="col">Categoría</th>
-                <th scope="col">Monto</th>
+                <th scope="col" className="monto">Monto</th>
+                <th scope="col">Moneda</th>
                 <th scope="col">Nota</th>
                 <th scope="col">Acciones</th>
               </tr>
@@ -133,11 +147,17 @@ export default function Movimientos() {
             <tbody>
               {movimientos.data.items.map((m) => (
                 <tr key={m.id}>
-                  <td>{m.fecha}</td>
+                  <td>{fechaCorta(m.fecha)}</td>
                   <td>{m.tipo === 'gasto' ? 'Gasto' : 'Ingreso'}</td>
                   <td>{m.categoria.nombre}</td>
                   {/* El monto siempre acompañado de su moneda (FR-051, AC-44). */}
-                  <td>{formatearConMoneda(m.monto, m.moneda)}</td>
+                  {/*
+                    Monto y moneda en columnas separadas: repetir "Peso argentino" en cada
+                    fila satura una tabla densa. FR-026 exige el nombre para mostrar, y la
+                    columna propia lo conserva sin repetirlo dentro de la cifra.
+                  */}
+                  <td className="monto">{formatearMonto(m.monto, m.moneda.decimales)}</td>
+                  <td>{m.moneda.nombreParaMostrar}</td>
                   {/* Texto plano y truncado, sin interpretar marcado (FR-061). */}
                   <td
                     title={m.nota ?? undefined}
@@ -160,6 +180,7 @@ export default function Movimientos() {
               ))}
             </tbody>
           </table>
+          </div>
 
           {movimientos.data.total === 0 && <p>No hay movimientos en el período filtrado.</p>}
 

@@ -10,7 +10,7 @@ export default function Login() {
   const login = useLogin();
 
   return (
-    <main style={{ maxWidth: 380, margin: '0 auto', padding: 'calc(var(--espacio) * 3)' }}>
+    <main className="acceso">
       <h1>Iniciar sesión</h1>
       <form
         onSubmit={(e) => {
@@ -38,12 +38,12 @@ export default function Login() {
 
         {/* FR-043: motivo único, que no distingue email inexistente de contraseña errada. */}
         {login.isError && (
-          <p role="alert" style={{ color: 'var(--peligro)' }}>
+          <p role="alert" className="aviso--error">
             {login.error.message}
           </p>
         )}
 
-        <button type="submit" disabled={login.isPending}>
+        <button type="submit" className="boton--primario" disabled={login.isPending}>
           {login.isPending ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>

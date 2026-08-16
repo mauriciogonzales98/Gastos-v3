@@ -20,8 +20,10 @@ export default function SelectorCategoria({
   const idError = `${id}-error`;
 
   return (
-    <p style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <label htmlFor={id}>Categoría</label>
+    <p className="campo">
+      <label className="campo__etiqueta" htmlFor={id}>
+        Categoría
+      </label>
       <select
         id={id}
         value={valor}
@@ -38,7 +40,7 @@ export default function SelectorCategoria({
         ))}
       </select>
       {error && (
-        <span id={idError} role="alert" style={{ color: 'var(--peligro)' }}>
+        <span id={idError} role="alert" className="campo__error">
           {error}
         </span>
       )}

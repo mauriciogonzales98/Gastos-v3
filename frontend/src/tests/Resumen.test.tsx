@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { montar, respuesta } from './utilidades';
-import Dashboard from '../paginas/Dashboard';
-import Inicio from '../paginas/Inicio';
+import Resumen from '../paginas/Resumen';
+import Principal from '../paginas/Principal';
 
 const ARS = { codigo: 'ARS', nombreParaMostrar: 'Peso argentino', decimales: 2, esPredeterminada: true };
 const USD = { codigo: 'USD', nombreParaMostrar: 'Dólar estadounidense', decimales: 2, esPredeterminada: false };
@@ -55,22 +55,24 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Dashboard', () => {
+describe('Resumen', () => {
   it('cada categoría es localizable por su nombre y su total en texto (FR-050)', async () => {
     simular(CON_DOS_MONEDAS);
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     const tabla = await screen.findByRole('table', { name: /totales por categoría/i });
     // Sin depender del color ni de pasar el mouse por el gráfico. "Comida" aparece dos
     // veces porque tiene gastos en las dos monedas, cada uno con su propio total.
     expect(within(tabla).getAllByText('Comida')).toHaveLength(2);
-    expect(within(tabla).getByText('3.000,00 Peso argentino')).toBeInTheDocument();
-    expect(within(tabla).getByText('1.200,50 Peso argentino')).toBeInTheDocument();
+    expect(within(tabla).getByText('3.000,00')).toBeInTheDocument();
+    expect(within(tabla).getByText('1.200,50')).toBeInTheDocument();
+    // La moneda va en su propia columna, sin repetirse dentro de la cifra (FR-026).
+    expect(within(tabla).getAllByText('Peso argentino')).toHaveLength(2);
   });
 
   it('muestra un bloque por moneda y ningún total consolidado (SC-007)', async () => {
     simular(CON_DOS_MONEDAS);
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     const balance = await screen.findByRole('table', { name: /ingresos, gastos y balance/i });
     expect(within(balance).getByText('Peso argentino')).toBeInTheDocument();
@@ -81,7 +83,7 @@ describe('Dashboard', () => {
 
   it('el balance negativo lleva su signo y algo más que el color (FR-059)', async () => {
     simular(CON_DOS_MONEDAS);
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     const balance = await screen.findByRole('table', { name: /ingresos, gastos y balance/i });
     expect(within(balance).getByText(/-30,00 \(en rojo\)/)).toBeInTheDocument();
@@ -89,7 +91,7 @@ describe('Dashboard', () => {
 
   it('las categorías vienen ordenadas por total descendente (FR-059)', async () => {
     simular(CON_DOS_MONEDAS);
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     const tabla = await screen.findByRole('table', { name: /totales por categoría/i });
     const filas = within(tabla).getAllByRole('row').slice(1);
@@ -100,7 +102,7 @@ describe('Dashboard', () => {
 
   it('sin datos lo dice y muestra ceros, sin parecer un error (AC-31, SC-009)', async () => {
     simular(SIN_DATOS);
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     expect(await screen.findByText(/sin datos para el período filtrado/i)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -112,7 +114,7 @@ describe('Dashboard', () => {
   it('el filtro de moneda se manda al servidor (AC-46)', async () => {
     simular(CON_DOS_MONEDAS);
     const usuario = userEvent.setup();
-    montar(<Dashboard />);
+    montar(<Resumen />);
     await screen.findByRole('table', { name: /totales por categoría/i });
 
     // Etiqueta exacta: /moneda/i también matchearía la sección "Balance por moneda".
@@ -123,7 +125,7 @@ describe('Dashboard', () => {
 
   it('una falla de comunicación se informa y ofrece reintentar (FR-054)', async () => {
     simular(CON_DOS_MONEDAS, null, () => respuesta(500, { detail: 'Se cayó la conexión.' }));
-    montar(<Dashboard />);
+    montar(<Resumen />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/no se pudieron cargar/i);
     // Distinguible del período vacío, que tiene su propio mensaje.
@@ -132,7 +134,7 @@ describe('Dashboard', () => {
   });
 });
 
-describe('Inicio', () => {
+describe('Principal', () => {
   const RESUMEN = {
     desde: '2026-08-01',
     hasta: '2026-08-31',
@@ -144,7 +146,7 @@ describe('Inicio', () => {
 
   it('muestra ingresos y gastos del mes por moneda, por separado (AC-43)', async () => {
     simular(SIN_DATOS, RESUMEN);
-    montar(<Inicio />);
+    montar(<Principal />);
 
     const tabla = await screen.findByRole('table', { name: /ingresos y gastos del mes/i });
     const filas = within(tabla).getAllByRole('row').slice(1);
