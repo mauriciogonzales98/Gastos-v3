@@ -1,0 +1,173 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { montar, respuesta } from './utilidades';
+import MovimientoFormulario from '../paginas/MovimientoFormulario';
+
+const MONEDAS = [
+  { codigo: 'ARS', nombreParaMostrar: 'Peso argentino', decimales: 2, esPredeterminada: true },
+  { codigo: 'USD', nombreParaMostrar: 'Dólar estadounidense', decimales: 2, esPredeterminada: false },
+];
+
+const GASTOS = [
+  { id: 1, nombre: 'Comida', tipo: 'gasto', esDelSistema: true, activa: true },
+  { id: 2, nombre: 'Transporte', tipo: 'gasto', esDelSistema: true, activa: true },
+];
+
+const INGRESOS = [{ id: 8, nombre: 'Sueldo', tipo: 'ingreso', esDelSistema: true, activa: true }];
+
+const fetchSimulado = vi.fn();
+
+/** Responde los catálogos y deja que cada test decida qué contesta el POST. */
+function simularCatalogos(alGuardar: () => Response = () => respuesta(201, {})) {
+  fetchSimulado.mockImplementation((ruta: string, opciones?: RequestInit) => {
+    if (ruta === '/api/monedas') return Promise.resolve(respuesta(200, MONEDAS));
+    if (ruta.startsWith('/api/categorias?tipo=gasto')) return Promise.resolve(respuesta(200, GASTOS));
+    if (ruta.startsWith('/api/categorias?tipo=ingreso')) return Promise.resolve(respuesta(200, INGRESOS));
+    if (ruta === '/api/movimientos' && opciones?.method === 'POST') return Promise.resolve(alGuardar());
+    return Promise.resolve(respuesta(404, {}));
+  });
+}
+
+beforeEach(() => {
+  fetchSimulado.mockReset();
+  vi.stubGlobal('fetch', fetchSimulado);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+/** Espera a que los catálogos carguen y el formulario se muestre. */
+async function esperarFormulario() {
+  return screen.findByLabelText('Monto');
+}
+
+describe('MovimientoFormulario', () => {
+  it('viene con gasto, la moneda predeterminada y la fecha de hoy (FR-044, AC-38, AC-17)', async () => {
+    simularCatalogos();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    expect(screen.getByRole('radio', { name: 'Gasto' })).toBeChecked();
+    expect(screen.getByLabelText('Moneda')).toHaveValue('ARS');
+    const hoy = new Date();
+    const esperada = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+    expect(screen.getByLabelText('Fecha')).toHaveValue(esperada);
+  });
+
+  it('cambiar el tipo repuebla el selector de categoría (FR-044, AC-10)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    expect(await screen.findByRole('option', { name: 'Comida' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Sueldo' })).not.toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('radio', { name: 'Ingreso' }));
+
+    expect(await screen.findByRole('option', { name: 'Sueldo' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Comida' })).not.toBeInTheDocument();
+  });
+
+  it('con monto y categoría alcanza para guardar (SC-004)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '1234,56');
+    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    await waitFor(() => {
+      const post = fetchSimulado.mock.calls.find(([, o]) => o?.method === 'POST');
+      expect(post).toBeTruthy();
+      const cuerpo = JSON.parse(post![1].body);
+      // El monto viaja como decimal con punto, sin separadores de miles (FR-062).
+      expect(cuerpo.monto).toBe('1234.56');
+      expect(cuerpo.categoriaId).toBe(1);
+      expect(cuerpo.tipo).toBe('gasto');
+      expect(cuerpo.monedaCodigo).toBe('ARS');
+    });
+  });
+
+  it('muestra el separador de miles al tipear montos grandes (FR-062)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    const campo = await esperarFormulario();
+
+    await usuario.type(campo, '1234567');
+
+    expect(campo).toHaveValue('1.234.567');
+  });
+
+  it('tras guardar confirma y deja el formulario listo para otro (FR-052)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '500');
+    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.type(screen.getByLabelText('Nota (opcional)'), 'almuerzo');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Movimiento guardado.');
+
+    // Monto y nota se vacían; el resto conserva lo último usado.
+    expect(screen.getByLabelText('Monto')).toHaveValue('');
+    expect(screen.getByLabelText('Nota (opcional)')).toHaveValue('');
+    expect(screen.getByLabelText('Categoría')).toHaveValue('1');
+    expect(screen.getByLabelText('Moneda')).toHaveValue('ARS');
+  });
+
+  it('muestra el motivo que devuelve el servidor al rechazar (FR-022)', async () => {
+    simularCatalogos(() => respuesta(400, { detail: 'El monto debe ser mayor a cero.' }));
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '1');
+    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El monto debe ser mayor a cero.');
+  });
+
+  it('no envía si falta la categoría (AC-40)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '500');
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
+  });
+
+  it('marca la nota de más de 120 caracteres y no envía (AC-52)', async () => {
+    simularCatalogos();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    await usuario.type(screen.getByLabelText('Monto'), '500');
+    await usuario.selectOptions(await screen.findByLabelText('Categoría'), '1');
+    await usuario.type(screen.getByLabelText('Nota (opcional)'), 'a'.repeat(121));
+    await usuario.click(screen.getByRole('button', { name: /guardar/i }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/120 caracteres/);
+    expect(fetchSimulado.mock.calls.some(([, o]) => o?.method === 'POST')).toBe(false);
+  });
+
+  it('el selector de moneda ofrece el catálogo por su nombre para mostrar (FR-026)', async () => {
+    simularCatalogos();
+    montar(<MovimientoFormulario />);
+    await esperarFormulario();
+
+    expect(screen.getByRole('option', { name: 'Peso argentino' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Dólar estadounidense' })).toBeInTheDocument();
+  });
+});
