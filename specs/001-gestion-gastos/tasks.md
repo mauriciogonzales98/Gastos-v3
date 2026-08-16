@@ -220,20 +220,20 @@ filtros de fecha y moneda recortan esos números de forma consistente.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T088 [P] [US4] **Test de dos monedas (Principio V)**: gastos de dos monedas en una misma categoría producen un total por moneda y ninguno mezclado, en `backend/GestionGastos.Api.Tests/Integracion/DashboardPorCategoriaTests.cs` — AC-27, AC-41, SC-007
-- [ ] T089 [P] [US4] Test de balance por moneda igual a ingresos menos gastos de esa moneda, sin ningún total consolidado, en `backend/GestionGastos.Api.Tests/Integracion/DashboardBalanceTests.cs` — AC-28, AC-42, FR-033
-- [ ] T090 [P] [US4] Test de los filtros de rango de fechas y de moneda del dashboard, inclusivos en ambos extremos, en `backend/GestionGastos.Api.Tests/Integracion/DashboardFiltrosTests.cs` — AC-29, AC-46
-- [ ] T091 [P] [US4] Test de período sin movimientos: ceros para todas las monedas del catálogo y ninguna respuesta de error, en `backend/GestionGastos.Api.Tests/Integracion/DashboardSinDatosTests.cs` — AC-31, FR-034, FR-042
-- [ ] T092 [P] [US4] Test de que `GET /api/resumen` coincide con `GET /api/dashboard` filtrado por el mes actual del usuario, en `backend/GestionGastos.Api.Tests/Integracion/ResumenDelMesTests.cs` — AC-30, AC-43
-- [ ] T093 [P] [US4] Test de que editar el monto, cambiar la categoría, cambiar la moneda y eliminar un movimiento se reflejan en los totales, incluido el traspaso entre monedas, en `backend/GestionGastos.Api.Tests/Integracion/DashboardRecalculoTests.cs` — AC-19, AC-20, AC-21, AC-47
-- [ ] T094 [P] [US4] **Test de aislamiento (Principio I)**: los totales de un usuario no incluyen ningún movimiento de otro, en `backend/GestionGastos.Api.Tests/Aislamiento/DashboardAjenoTests.cs` — AC-06, FR-004, SC-005
+- [X] T088 [P] [US4] **Test de dos monedas (Principio V)**: gastos de dos monedas en una misma categoría producen un total por moneda y ninguno mezclado, en `backend/GestionGastos.Api.Tests/Integracion/DashboardPorCategoriaTests.cs` — AC-27, AC-41, SC-007
+- [X] T089 [P] [US4] Test de balance por moneda igual a ingresos menos gastos de esa moneda, sin ningún total consolidado, en `backend/GestionGastos.Api.Tests/Integracion/DashboardBalanceTests.cs` — AC-28, AC-42, FR-033
+- [X] T090 [P] [US4] Test de los filtros de rango de fechas y de moneda del dashboard, inclusivos en ambos extremos, en `backend/GestionGastos.Api.Tests/Integracion/DashboardFiltrosTests.cs` — AC-29, AC-46
+- [X] T091 [P] [US4] Test de período sin movimientos: ceros para todas las monedas del catálogo y ninguna respuesta de error, en `backend/GestionGastos.Api.Tests/Integracion/DashboardSinDatosTests.cs` — AC-31, FR-034, FR-042
+- [X] T092 [P] [US4] Test de que `GET /api/resumen` coincide con `GET /api/dashboard` filtrado por el mes actual del usuario, en `backend/GestionGastos.Api.Tests/Integracion/ResumenDelMesTests.cs` — AC-30, AC-43
+- [X] T093 [P] [US4] Test de que editar el monto, cambiar la categoría, cambiar la moneda y eliminar un movimiento se reflejan en los totales, incluido el traspaso entre monedas, en `backend/GestionGastos.Api.Tests/Integracion/DashboardRecalculoTests.cs` — AC-19, AC-20, AC-21, AC-47
+- [X] T094 [P] [US4] **Test de aislamiento (Principio I)**: los totales de un usuario no incluyen ningún movimiento de otro, en `backend/GestionGastos.Api.Tests/Aislamiento/DashboardAjenoTests.cs` — AC-06, FR-004, SC-005
 
 ### Implementation for User Story 4
 
-- [ ] T095 [US4] Implementar la agregación de gastos por `(CategoriaId, MonedaCodigo)` traducida a `GROUP BY` en SQL, con un tipo de acumulación que admita totales por encima del límite de un movimiento individual y devolviendo el nombre incluso de categorías dadas de baja, en `backend/GestionGastos.Api/Features/Dashboard/ConsultaDeTotales.cs` — FR-028, FR-057, AC-14, Principio V
-- [ ] T096 [US4] Implementar la agregación de balance por `(MonedaCodigo, Tipo)` y la regla de FR-042 sobre qué monedas se devuelven, en `backend/GestionGastos.Api/Features/Dashboard/ConsultaDeTotales.cs` — FR-029, FR-042
-- [ ] T097 [US4] Implementar `GET /api/dashboard` con los filtros de fecha y moneda en `backend/GestionGastos.Api/Features/Dashboard/DashboardEndpoints.cs`, exponiendo `MapDashboardEndpoints()` y registrándolo en `Program.cs` — FR-030, FR-031
-- [ ] T098 [US4] Implementar `GET /api/resumen` con el mes actual resuelto en la zona local del usuario en `backend/GestionGastos.Api/Features/Dashboard/DashboardEndpoints.cs` — FR-032, FR-039
+- [X] T095 [US4] Implementar la agregación de gastos por `(CategoriaId, MonedaCodigo)` traducida a `GROUP BY` en SQL, con un tipo de acumulación que admita totales por encima del límite de un movimiento individual y devolviendo el nombre incluso de categorías dadas de baja, en `backend/GestionGastos.Api/Features/Dashboard/ConsultaDeTotales.cs` — FR-028, FR-057, AC-14, Principio V
+- [X] T096 [US4] Implementar la agregación de balance por `(MonedaCodigo, Tipo)` y la regla de FR-042 sobre qué monedas se devuelven, en `backend/GestionGastos.Api/Features/Dashboard/ConsultaDeTotales.cs` — FR-029, FR-042
+- [X] T097 [US4] Implementar `GET /api/dashboard` con los filtros de fecha y moneda en `backend/GestionGastos.Api/Features/Dashboard/DashboardEndpoints.cs`, exponiendo `MapDashboardEndpoints()` y registrándolo en `Program.cs` — FR-030, FR-031
+- [X] T098 [US4] Implementar `GET /api/resumen` con el mes actual resuelto en la zona local del usuario en `backend/GestionGastos.Api/Features/Dashboard/DashboardEndpoints.cs` — FR-032, FR-039
 - [ ] T099 [P] [US4] Implementar los hooks de TanStack Query de dashboard y resumen en `frontend/src/api/dashboard.ts`
 - [ ] T100 [US4] Implementar el dashboard con el gráfico de gastos por categoría (Recharts), con nombre y total legibles por elemento, la misma información accesible en texto y el estado explícito "sin datos", con categorías ordenadas por total descendente y monedas en orden estable, usando el formateador de T126, en `frontend/src/paginas/Dashboard.tsx` — AC-27, AC-31, FR-050, FR-051, FR-059
 - [ ] T101 [US4] Implementar los filtros de rango de fechas y de moneda del dashboard, independientes de los del listado, en `frontend/src/paginas/Dashboard.tsx` — AC-29, AC-46
