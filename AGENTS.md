@@ -35,6 +35,29 @@ pnpm test
 
 Smoke checks: `/health` (no toca la base) y `/health/db` (verifica MySQL).
 
+### Si trabajás desde WSL
+
+El proyecto vive en el filesystem de Windows y las herramientas son binarios Windows
+(`dotnet.exe`, `mysql.exe`). Tres cosas que no son obvias:
+
+- **`127.0.0.1` no es el mismo host.** Desde WSL, `localhost` es el loopback de WSL, no el
+  de Windows: un `curl http://localhost:5157/health` da vacío aunque la API esté andando.
+  Usar `curl.exe` (proceso Windows) o la IP del host (`ip route show default`).
+- **Las variables de entorno no cruzan.** `ASPNETCORE_ENVIRONMENT=Development dotnet.exe run`
+  no la propaga al proceso Windows. Pasarla como argumento:
+  `dotnet run --no-launch-profile -- --environment Development`. Sin `Development` no se
+  cargan los user-secrets y el arranque falla por cadena de conexión ausente.
+- **`dotnet.exe` emite CRLF.** Parsear su salida en bash requiere `tr -d '\r'`.
+
+### Migraciones
+
+`dotnet-ef` está fijado como herramienta local en `backend/dotnet-tools.json` (9.0.18, igual
+que EF Core). Se invoca `dotnet dotnet-ef ...` desde `backend/`.
+
+**No usar `HasColumnType("char(n)")`**: EF Core 9.0.18 con Pomelo 9.0.0 falla con un
+`NullReferenceException` en `FindCollectionMapping` al construir el modelo, tanto al generar
+la migración como al leer el snapshot. Usar `HasMaxLength(n)` y dejar `varchar`.
+
 ## Configuración local
 La cadena de conexión va en user-secrets, nunca en `appsettings`:
 ```
