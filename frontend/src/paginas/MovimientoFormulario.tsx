@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { pedir } from '../api/cliente';
-import { useMonedas, useCategorias } from '../api/catalogos';
-import { aDecimalDeApi } from '../comun/formatoDeMonto';
+import { useNavigate, useParams } from 'react-router';
+import { useMonedas, useCategorias, type Categoria } from '../api/catalogos';
+import { useMovimiento, useGuardarMovimiento } from '../api/movimientos';
+import { aDecimalDeApi, formatearMonto } from '../comun/formatoDeMonto';
 import CampoDeMonto from '../componentes/CampoDeMonto';
 import CampoDeTexto from '../componentes/CampoDeTexto';
 import SelectorMoneda from '../componentes/SelectorMoneda';
@@ -21,7 +21,13 @@ function hoyLocal(): string {
 }
 
 export default function MovimientoFormulario() {
+  const { id } = useParams();
+  const idMovimiento = id ? Number(id) : undefined;
+  const editando = idMovimiento !== undefined;
+  const navegar = useNavigate();
+
   // FR-044: el tipo viene en "gasto" y determina las categorías que ofrece el selector.
+  // Al editar no se puede cambiar: el tipo no está entre los campos editables (FR-020).
   const [tipo, setTipo] = useState<Tipo>('gasto');
   const [monto, setMonto] = useState('');
   const [monedaCodigo, setMonedaCodigo] = useState('');
@@ -32,7 +38,19 @@ export default function MovimientoFormulario() {
 
   const monedas = useMonedas();
   const categorias = useCategorias(tipo);
-  const clienteDeConsultas = useQueryClient();
+  const existente = useMovimiento(idMovimiento);
+
+  // Al editar, el formulario arranca con lo que el movimiento ya tiene.
+  useEffect(() => {
+    const m = existente.data;
+    if (!m) return;
+    setTipo(m.tipo);
+    setMonto(formatearMonto(m.monto, m.moneda.decimales));
+    setMonedaCodigo(m.moneda.codigo);
+    setCategoriaId(m.categoria.id);
+    setFecha(m.fecha);
+    setNota(m.nota ?? '');
+  }, [existente.data]);
 
   // La moneda por defecto es la predeterminada del catálogo (FR-014, AC-38).
   useEffect(() => {
@@ -42,33 +60,55 @@ export default function MovimientoFormulario() {
   }, [monedas.data, monedaCodigo]);
 
   // Cambiar el tipo invalida la categoría elegida: ya no pertenece al tipo en curso.
-  useEffect(() => setCategoriaId(''), [tipo]);
+  // Al editar el tipo no cambia, así que esto no interfiere con la precarga.
+  useEffect(() => {
+    if (!editando) setCategoriaId('');
+  }, [tipo, editando]);
 
   const monedaElegida = monedas.data?.find((m) => m.codigo === monedaCodigo);
   const decimales = monedaElegida?.decimales ?? 2;
 
-  const guardar = useMutation({
-    mutationFn: (cuerpo: unknown) =>
-      pedir('/api/movimientos', { method: 'POST', body: JSON.stringify(cuerpo) }),
-    onSuccess: () => {
-      clienteDeConsultas.invalidateQueries({ queryKey: ['movimientos'] });
-      clienteDeConsultas.invalidateQueries({ queryKey: ['dashboard'] });
-      // FR-052: confirmación visible y formulario listo para cargar otro. Se vacían monto y
-      // nota; tipo, fecha, moneda y categoría conservan lo último usado, que es lo que hace
-      // barata la carga sucesiva (SC-004).
-      setConfirmacion('Movimiento guardado.');
-      setMotivos({});
-      setMonto('');
-      setNota('');
-    },
-  });
+  const guardar = useGuardarMovimiento(idMovimiento);
+
+  function alGuardarBien() {
+    if (editando) {
+      // Al editar no hay carga sucesiva: se vuelve al listado, que ya refleja el cambio.
+      navegar('/movimientos');
+      return;
+    }
+    // FR-052: confirmación visible y formulario listo para cargar otro. Se vacían monto y
+    // nota; tipo, fecha, moneda y categoría conservan lo último usado, que es lo que hace
+    // barata la carga sucesiva (SC-004).
+    setConfirmacion('Movimiento guardado.');
+    setMotivos({});
+    setMonto('');
+    setNota('');
+  }
 
   // Motivos de rechazo por campo. Se calculan al enviar y no mientras se tipea, para no
   // marcar en rojo un campo que la persona todavía está completando.
   const [motivos, setMotivos] = useState<{ monto?: string; categoria?: string }>({});
 
   const notaLarga = nota.trim().length > LARGO_MAXIMO_NOTA;
-  const cargando = monedas.isPending || categorias.isPending;
+  // `existente` está deshabilitada en el alta, y una consulta deshabilitada queda en
+  // isPending indefinidamente: sin acotarla a la edición, el formulario de alta no
+  // llegaría a renderizarse nunca.
+  const cargando = monedas.isPending || categorias.isPending || (editando && existente.isPending);
+
+  /**
+   * FR-049: al editar, la categoría vigente se muestra aunque esté dada de baja, indicada
+   * como tal. Sale del propio movimiento y no del catálogo, que solo trae las activas: sin
+   * esto, el selector no podría representar el valor actual y el formulario quedaría
+   * inutilizable para ese movimiento.
+   */
+  function categoriasOfrecidas(): Categoria[] {
+    const activas = categorias.data ?? [];
+    const vigente = existente.data?.categoria;
+    if (!vigente || vigente.activa || activas.some((c) => c.id === vigente.id)) {
+      return activas;
+    }
+    return [{ ...vigente, nombre: `${vigente.nombre} (dada de baja)` }, ...activas];
+  }
 
   function enviar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -95,21 +135,23 @@ export default function MovimientoFormulario() {
     // FR-052: cuando varios campos son inválidos a la vez, se indica el motivo de cada uno.
     if (nuevos.monto || nuevos.categoria || notaLarga) return;
 
-    guardar.mutate({
-      tipo,
+    const cuerpo = {
       monto: montoDeApi!,
       monedaCodigo,
       categoriaId,
       fecha,
       nota: nota.trim() || null,
-    });
+    };
+
+    // El tipo solo viaja en el alta: al editar no es modificable (FR-020, FR-044).
+    guardar.mutate(editando ? cuerpo : { ...cuerpo, tipo }, { onSuccess: alGuardarBien });
   }
 
   if (cargando) return <p aria-live="polite">Cargando catálogos…</p>;
 
   return (
     <>
-      <h1>Registrar movimiento</h1>
+      <h1>{editando ? 'Editar movimiento' : 'Registrar movimiento'}</h1>
       <form onSubmit={enviar} noValidate>
         <fieldset>
           <legend>Tipo</legend>
@@ -120,6 +162,7 @@ export default function MovimientoFormulario() {
                 name="tipo"
                 value={t}
                 checked={tipo === t}
+                disabled={editando}
                 onChange={() => setTipo(t)}
               />{' '}
               {t === 'gasto' ? 'Gasto' : 'Ingreso'}
@@ -138,7 +181,7 @@ export default function MovimientoFormulario() {
         />
 
         <SelectorCategoria
-          categorias={categorias.data ?? []}
+          categorias={categoriasOfrecidas()}
           valor={categoriaId}
           alCambiar={(id) => {
             setCategoriaId(id);
@@ -183,7 +226,7 @@ export default function MovimientoFormulario() {
         )}
 
         <button type="submit" disabled={guardar.isPending}>
-          {guardar.isPending ? 'Guardando…' : 'Guardar'}
+          {guardar.isPending ? 'Guardando…' : editando ? 'Guardar cambios' : 'Guardar'}
         </button>
       </form>
     </>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useMonedas, useCategorias } from '../api/catalogos';
 import { useMovimientos, useEliminarMovimiento, type Filtros } from '../api/movimientos';
 import { formatearConMoneda } from '../comun/formatoDeMonto';
@@ -150,6 +151,7 @@ export default function Movimientos() {
                     {m.nota}
                   </td>
                   <td>
+                    <Link to={`/movimientos/${m.id}/editar`}>Editar</Link>{' '}
                     <button type="button" onClick={() => setAEliminar(m.id)}>
                       Eliminar
                     </button>

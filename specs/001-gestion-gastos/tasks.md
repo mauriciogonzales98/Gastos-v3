@@ -201,7 +201,7 @@ listado en consecuencia.
 - [X] T082 [US3] Implementar el listado con columnas de monto, moneda, categoría, fecha y nota —mostrada como texto plano y truncada con acceso al contenido completo—, usando el formateador de T126, en `frontend/src/paginas/Movimientos.tsx` — AC-22, AC-44, AC-50, FR-051, FR-061
 - [X] T083 [US3] Implementar los filtros de fecha, categoría y moneda, con reseteo a la página 1 ante cualquier cambio de filtro y una acción explícita para volver a los valores por defecto, en `frontend/src/paginas/Movimientos.tsx` — FR-038, FR-064
 - [X] T084 [US3] Implementar la navegación entre páginas conservando los filtros vigentes y mostrando el total de coincidencias, en `frontend/src/componentes/Paginacion.tsx` — FR-038
-- [ ] T085 [US3] Habilitar la edición reutilizando el formulario de alta en `frontend/src/paginas/MovimientoFormulario.tsx`, mostrando la categoría vigente aunque esté dada de baja e indicándola como tal, sin ofrecerla para otros movimientos — FR-020, FR-049
+- [X] T085 [US3] Habilitar la edición reutilizando el formulario de alta en `frontend/src/paginas/MovimientoFormulario.tsx`, mostrando la categoría vigente aunque esté dada de baja e indicándola como tal, sin ofrecerla para otros movimientos — FR-020, FR-049
 - [X] T086 [US3] Implementar el diálogo de confirmación explícita de eliminación, indicando qué se elimina, en `frontend/src/componentes/ConfirmarEliminacion.tsx` — AC-21, FR-046
 - [X] T087 [P] [US3] Tests Vitest de listado, filtros, reseteo de página, confirmación de borrado y renderizado de una nota con contenido tipo marcado, que debe verse como texto, en `frontend/src/tests/Movimientos.test.tsx` — FR-061
 

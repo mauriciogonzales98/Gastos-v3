@@ -39,6 +39,7 @@ export default function App() {
       <Route path="/" element={<RutaProtegida><PendienteDeImplementar tarea="T102 — resumen del mes" /></RutaProtegida>} />
       <Route path="/movimientos" element={<RutaProtegida><Movimientos /></RutaProtegida>} />
       <Route path="/movimientos/nuevo" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
+      <Route path="/movimientos/:id/editar" element={<RutaProtegida><MovimientoFormulario /></RutaProtegida>} />
       <Route path="/dashboard" element={<RutaProtegida><PendienteDeImplementar tarea="T100 — dashboard" /></RutaProtegida>} />
       <Route path="/categorias" element={<RutaProtegida><PendienteDeImplementar tarea="T113 — categorías" /></RutaProtegida>} />
 

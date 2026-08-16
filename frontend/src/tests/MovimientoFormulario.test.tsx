@@ -9,6 +9,8 @@ const MONEDAS = [
   { codigo: 'USD', nombreParaMostrar: 'Dólar estadounidense', decimales: 2, esPredeterminada: false },
 ];
 
+const COMIDA_ACTIVA = { id: 1, nombre: 'Comida', tipo: 'gasto', esDelSistema: true, activa: true };
+
 const GASTOS = [
   { id: 1, nombre: 'Comida', tipo: 'gasto', esDelSistema: true, activa: true },
   { id: 2, nombre: 'Transporte', tipo: 'gasto', esDelSistema: true, activa: true },
@@ -211,5 +213,66 @@ describe('MovimientoFormulario — motivo del rechazo en el cliente (FR-022, FR-
     await usuario.click(screen.getByRole('button', { name: /guardar/i }));
 
     expect(screen.getAllByRole('alert')).toHaveLength(2);
+  });
+});
+
+describe('MovimientoFormulario — edición (FR-020, FR-049)', () => {
+  const MASCOTAS_DE_BAJA = { id: 99, nombre: 'Mascotas', tipo: 'gasto', esDelSistema: false, activa: false };
+
+  function simularEdicion(categoriaDelMovimiento = COMIDA_ACTIVA) {
+    fetchSimulado.mockImplementation((ruta: string, opciones?: RequestInit) => {
+      if (ruta === '/api/monedas') return Promise.resolve(respuesta(200, MONEDAS));
+      if (ruta.startsWith('/api/categorias?tipo=gasto')) return Promise.resolve(respuesta(200, GASTOS));
+      if (ruta.startsWith('/api/categorias?tipo=ingreso')) return Promise.resolve(respuesta(200, INGRESOS));
+      if (ruta === '/api/movimientos/7' && !opciones?.method) {
+        return Promise.resolve(
+          respuesta(200, {
+            id: 7, tipo: 'gasto', monto: '1234.56', moneda: MONEDAS[0],
+            categoria: categoriaDelMovimiento, fecha: '2026-08-10', nota: 'original',
+          }),
+        );
+      }
+      if (ruta === '/api/movimientos/7' && opciones?.method === 'PUT') {
+        return Promise.resolve(respuesta(200, {}));
+      }
+      return Promise.resolve(respuesta(404, {}));
+    });
+  }
+
+  it('precarga los valores del movimiento y no deja cambiar el tipo (FR-020, FR-044)', async () => {
+    simularEdicion();
+    montar(<MovimientoFormulario />, { ruta: '/movimientos/7/editar', patron: '/movimientos/:id/editar' });
+
+    expect(await screen.findByLabelText('Monto')).toHaveValue('1.234,56');
+    expect(screen.getByLabelText('Nota (opcional)')).toHaveValue('original');
+    expect(screen.getByLabelText('Fecha')).toHaveValue('2026-08-10');
+    expect(screen.getByRole('radio', { name: 'Gasto' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Ingreso' })).toBeDisabled();
+  });
+
+  it('muestra la categoría vigente aunque esté dada de baja, marcada como tal (FR-049)', async () => {
+    simularEdicion(MASCOTAS_DE_BAJA);
+    montar(<MovimientoFormulario />, { ruta: '/movimientos/7/editar', patron: '/movimientos/:id/editar' });
+
+    // Sin esto el selector no podría representar el valor actual y el movimiento quedaría
+    // inutilizable, en contra de FR-020.
+    expect(await screen.findByRole('option', { name: /Mascotas \(dada de baja\)/ })).toBeInTheDocument();
+    expect(screen.getByLabelText('Categoría')).toHaveValue('99');
+  });
+
+  it('guarda con PUT y sin el tipo en el cuerpo (FR-044)', async () => {
+    simularEdicion();
+    const usuario = userEvent.setup();
+    montar(<MovimientoFormulario />, { ruta: '/movimientos/7/editar', patron: '/movimientos/:id/editar' });
+    await screen.findByLabelText('Monto');
+
+    await usuario.click(screen.getByRole('button', { name: /guardar cambios/i }));
+
+    await waitFor(() => {
+      const put = fetchSimulado.mock.calls.find(([, o]) => o?.method === 'PUT');
+      expect(put).toBeTruthy();
+      expect(put![0]).toBe('/api/movimientos/7');
+      expect(JSON.parse(put![1].body)).not.toHaveProperty('tipo');
+    });
   });
 });

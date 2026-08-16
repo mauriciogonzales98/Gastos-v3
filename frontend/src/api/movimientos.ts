@@ -50,6 +50,31 @@ export function useMovimientos(filtros: Filtros) {
  * Tras eliminar hay que invalidar también el dashboard y el resumen: los totales dejan de
  * ser válidos en el mismo momento (AC-21).
  */
+export function useMovimiento(id: number | undefined) {
+  return useQuery<Movimiento>({
+    queryKey: ['movimiento', id],
+    queryFn: () => pedir<Movimiento>(`/api/movimientos/${id}`),
+    enabled: id !== undefined,
+  });
+}
+
+/** Un mismo formulario para alta y edición: cambia el verbo y la ruta, no la pantalla. */
+export function useGuardarMovimiento(id: number | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (cuerpo: unknown) =>
+      pedir<Movimiento>(id ? `/api/movimientos/${id}` : '/api/movimientos', {
+        method: id ? 'PUT' : 'POST',
+        body: JSON.stringify(cuerpo),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['movimientos'] });
+      qc.invalidateQueries({ queryKey: ['dashboard'] });
+      qc.invalidateQueries({ queryKey: ['resumen'] });
+    },
+  });
+}
+
 export function useEliminarMovimiento() {
   const qc = useQueryClient();
   return useMutation({
