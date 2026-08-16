@@ -180,20 +180,20 @@ listado en consecuencia.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T071 [P] [US3] Test de que el listado sin filtros devuelve solo el mes actual del usuario, resuelto por `X-Client-Timezone`, en `backend/GestionGastos.Api.Tests/Integracion/ListadoPorDefectoTests.cs` — AC-25, FR-039
-- [ ] T072 [P] [US3] Tests de filtros de rango de fechas inclusivo, rango de un solo día, categoría y moneda, más el rechazo del rango invertido, en `backend/GestionGastos.Api.Tests/Integracion/ListadoFiltrosTests.cs` — AC-23, AC-24, AC-26, AC-45
-- [ ] T073 [P] [US3] Test de paginación con 120 movimientos, varios en la misma fecha: 50 por página, `total` correcto y recorrido de las 3 páginas sin repetidos ni faltantes, en `backend/GestionGastos.Api.Tests/Integracion/PaginacionTests.cs` — FR-038, FR-041
-- [ ] T074 [P] [US3] **Test de aislamiento (Principio I)** de `GET`, `PUT` y `DELETE` sobre el identificador de un movimiento ajeno: 404 idéntico al de un id inexistente y recurso ajeno sin cambios, en `backend/GestionGastos.Api.Tests/Aislamiento/MovimientoAjenoTests.cs` — AC-07, FR-004, SC-005
-- [ ] T075 [P] [US3] Tests de edición: cambiar monto, cambiar categoría y fecha, editar y borrar la nota, y verificar que el tipo no es modificable, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoEditarTests.cs` — AC-19, AC-20, AC-53, FR-044
-- [ ] T076 [P] [US3] Test de eliminación de un movimiento propio en `backend/GestionGastos.Api.Tests/Integracion/MovimientoEliminarTests.cs` — AC-21, FR-021
-- [ ] T127 [P] [US3] Test de edición de un movimiento con categoría dada de baja: cambiar solo el monto se acepta y conserva la categoría; asignar otra categoría inactiva se rechaza, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoCategoriaInactivaTests.cs` — FR-049
+- [X] T071 [P] [US3] Test de que el listado sin filtros devuelve solo el mes actual del usuario, resuelto por `X-Client-Timezone`, en `backend/GestionGastos.Api.Tests/Integracion/ListadoPorDefectoTests.cs` — AC-25, FR-039
+- [X] T072 [P] [US3] Tests de filtros de rango de fechas inclusivo, rango de un solo día, categoría y moneda, más el rechazo del rango invertido, en `backend/GestionGastos.Api.Tests/Integracion/ListadoFiltrosTests.cs` — AC-23, AC-24, AC-26, AC-45
+- [X] T073 [P] [US3] Test de paginación con 120 movimientos, varios en la misma fecha: 50 por página, `total` correcto y recorrido de las 3 páginas sin repetidos ni faltantes, en `backend/GestionGastos.Api.Tests/Integracion/PaginacionTests.cs` — FR-038, FR-041
+- [X] T074 [P] [US3] **Test de aislamiento (Principio I)** de `GET`, `PUT` y `DELETE` sobre el identificador de un movimiento ajeno: 404 idéntico al de un id inexistente y recurso ajeno sin cambios, en `backend/GestionGastos.Api.Tests/Aislamiento/MovimientoAjenoTests.cs` — AC-07, FR-004, SC-005
+- [X] T075 [P] [US3] Tests de edición: cambiar monto, cambiar categoría y fecha, editar y borrar la nota, y verificar que el tipo no es modificable, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoEditarTests.cs` — AC-19, AC-20, AC-53, FR-044
+- [X] T076 [P] [US3] Test de eliminación de un movimiento propio en `backend/GestionGastos.Api.Tests/Integracion/MovimientoEliminarTests.cs` — AC-21, FR-021
+- [X] T127 [P] [US3] Test de edición de un movimiento con categoría dada de baja: cambiar solo el monto se acepta y conserva la categoría; asignar otra categoría inactiva se rechaza, en `backend/GestionGastos.Api.Tests/Integracion/MovimientoCategoriaInactivaTests.cs` — FR-049
 
 ### Implementation for User Story 3
 
-- [ ] T077 [US3] Implementar la consulta del listado —filtros aplicados antes de paginar, orden `Fecha DESC, Id DESC`, `COUNT` del total— y el DTO `PaginaDeMovimientos` en `backend/GestionGastos.Api/Features/Movimientos/ConsultaDeMovimientos.cs` — FR-038, FR-041, D-07
-- [ ] T078 [US3] Implementar `GET /api/movimientos` y `GET /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-023 a FR-027
-- [ ] T079 [US3] Implementar `PUT /api/movimientos/{id}` (monto, moneda, categoría, fecha y nota; el tipo no), exigiendo `Activa = true` solo cuando la categoría **cambia**, en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-020, FR-044, FR-049
-- [ ] T080 [US3] Implementar `DELETE /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-021
+- [X] T077 [US3] Implementar la consulta del listado —filtros aplicados antes de paginar, orden `Fecha DESC, Id DESC`, `COUNT` del total— y el DTO `PaginaDeMovimientos` en `backend/GestionGastos.Api/Features/Movimientos/ConsultaDeMovimientos.cs` — FR-038, FR-041, D-07
+- [X] T078 [US3] Implementar `GET /api/movimientos` y `GET /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-023 a FR-027
+- [X] T079 [US3] Implementar `PUT /api/movimientos/{id}` (monto, moneda, categoría, fecha y nota; el tipo no), exigiendo `Activa = true` solo cuando la categoría **cambia**, en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-020, FR-044, FR-049
+- [X] T080 [US3] Implementar `DELETE /api/movimientos/{id}` en `backend/GestionGastos.Api/Features/Movimientos/MovimientosEndpoints.cs` — FR-021
 - [ ] T081 [P] [US3] Implementar los hooks de TanStack Query de movimientos, con invalidación tras alta, edición y borrado, en `frontend/src/api/movimientos.ts` — AC-19, AC-21
 - [X] T133 [P] [US2] Implementar el campo de monto con enmascarado en `frontend/src/componentes/CampoDeMonto.tsx`: `type="text"` con `inputmode="decimal"`, coma decimal, separador de miles visible al tipear, tecla `.` del pad mapeada a coma, y valor emitido como decimal con punto — FR-062
 - [X] T126 [P] [US3] Implementar el formateador de montos que toma decimales y nombre de la moneda del catálogo, sin ninguna constante de formato, en `frontend/src/comun/formatoDeMonto.ts` — FR-051, SC-008
