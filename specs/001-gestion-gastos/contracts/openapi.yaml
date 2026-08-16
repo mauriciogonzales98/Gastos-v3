@@ -1,0 +1,770 @@
+openapi: 3.1.0
+info:
+  title: Gestión de Gastos — API
+  version: 1.0.0
+  description: |
+    Contrato de la API de gestión de gastos e ingresos personales.
+    Feature `001-gestion-gastos`. Ver `../spec.md` y `../data-model.md`.
+
+    Reglas transversales:
+    - Toda ruta bajo `/api`, salvo las de `Auth` marcadas como públicas y las de salud,
+      exige sesión autenticada (FR-003). Sin sesión válida: `401`.
+    - El propietario de todo recurso se toma de la sesión activa, nunca del cuerpo del
+      request (FR-004, AC-08). Ningún esquema de entrada admite `usuarioId`.
+    - Un recurso de otro usuario devuelve `404`, indistinguible de uno inexistente
+      (FR-004, AC-07).
+    - Los rechazos de validación usan `application/problem+json` (RFC 9457) e indican el
+      motivo (FR-022).
+    - Toda operación que crea, modifica o elimina (`POST`, `PUT`, `DELETE`) exige que la
+      petición provenga de la propia aplicación; si no, se rechaza con `403` antes de tocar
+      dato alguno (FR-056).
+    - Las fechas son de calendario (`YYYY-MM-DD`), sin hora ni zona (FR-039).
+    - Los montos viajan como string decimal para no perder precisión en JSON
+      (Principio V).
+
+servers:
+  - url: http://localhost:5157
+    description: Desarrollo local
+
+tags:
+  - name: Auth
+  - name: Monedas
+  - name: Categorias
+  - name: Movimientos
+  - name: Dashboard
+  - name: Salud
+
+security:
+  - sesionCookie: []
+
+paths:
+  /api/auth/registro:
+    post:
+      tags: [Auth]
+      summary: Crear una cuenta (FR-001, FR-037, FR-040)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CredencialesRequest' }
+      responses:
+        '201':
+          description: Cuenta creada. AC-01
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioResponse' }
+        '400':
+          description: |
+            Email con formato inválido o de más de 254 caracteres, o contraseña fuera del
+            rango de 8 a 128 caracteres. No se crea ninguna cuenta. FR-037
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '409':
+          description: |
+            El email ya está registrado, comparado tras normalizar a minúsculas y sin
+            espacios al borde. AC-02, FR-040
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión (FR-002, FR-043, FR-047)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CredencialesRequest' }
+      responses:
+        '200':
+          description: |
+            Sesión iniciada. Fija la cookie `gg_sesion` (HttpOnly, SameSite=Strict), con
+            expiración deslizante de 24 h. AC-03, FR-036
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              example: gg_sesion=<opaco>; Path=/; HttpOnly; SameSite=Strict
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioResponse' }
+        '401':
+          description: |
+            Rechazo con motivo único e indistinguible: cubre email no registrado,
+            contraseña incorrecta y cuenta bloqueada por intentos fallidos.
+            AC-04, AC-54, FR-043, FR-047
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+              example:
+                type: about:blank
+                title: Credenciales inválidas
+                status: 401
+                detail: El email o la contraseña no son correctos.
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Cerrar sesión (FR-005)
+      responses:
+        '204':
+          description: |
+            Sesión eliminada del servidor y cookie expirada. Reutilizar la cookie anterior
+            devuelve 401. AC-09
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Usuario de la sesión activa (FR-003)
+      responses:
+        '200':
+          description: Sesión vigente; renueva el plazo de inactividad (FR-036)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioResponse' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /api/monedas:
+    get:
+      tags: [Monedas]
+      summary: Catálogo de monedas (FR-011, FR-012)
+      description: |
+        Devuelve exactamente las monedas del catálogo, con exactamente una marcada como
+        predeterminada. El frontend no contiene ninguna lista de monedas propia: agregar
+        una fila alcanza para que aparezca acá y en el formulario. AC-48, AC-49, SC-008
+      responses:
+        '200':
+          description: Catálogo completo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Moneda' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /api/categorias:
+    get:
+      tags: [Categorias]
+      summary: Categorías visibles para el usuario (FR-006, FR-007, FR-010)
+      description: |
+        Devuelve las predefinidas del sistema más las propias **activas** del usuario de la
+        sesión. Nunca las de otro usuario. Una categoría dada de baja no se ofrece al cargar
+        ni al filtrar (AC-14), y no existe pantalla que la liste: al editar un movimiento, su
+        categoría vigente se toma del propio movimiento (FR-049). AC-10, AC-12, FR-010
+      parameters:
+        - name: tipo
+          in: query
+          description: Filtra por tipo; sin él devuelve ambos
+          schema: { $ref: '#/components/schemas/TipoMovimiento' }
+      responses:
+        '200':
+          description: Categorías visibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Categoria' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      tags: [Categorias]
+      summary: Crear una categoría propia (FR-007)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoriaRequest' }
+      responses:
+        '201':
+          description: Categoría creada, visible solo para su dueño. AC-12
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Categoria' }
+        '400':
+          $ref: '#/components/responses/ValidacionFallida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+        '409':
+          description: Ya existe una categoría propia con ese nombre y tipo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/categorias/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdRecurso'
+    put:
+      tags: [Categorias]
+      summary: Renombrar una categoría propia (FR-008)
+      description: |
+        El cambio se refleja en los movimientos ya registrados, que la referencian por
+        identificador. AC-13
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CategoriaRenombrarRequest' }
+      responses:
+        '200':
+          description: Categoría renombrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Categoria' }
+        '400':
+          $ref: '#/components/responses/ValidacionFallida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+        '403':
+          $ref: '#/components/responses/CategoriaDelSistema'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          description: Ya existe otra categoría propia con ese nombre y tipo
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+    delete:
+      tags: [Categorias]
+      summary: Dar de baja una categoría propia (FR-009, FR-046)
+      description: |
+        Baja lógica. Deja de ofrecerse en el formulario y en los filtros, pero los
+        movimientos existentes conservan su nombre y siguen sumando en el dashboard.
+        La confirmación explícita previa es responsabilidad del cliente (FR-046). AC-14
+      responses:
+        '204':
+          description: Categoría dada de baja
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+        '403':
+          $ref: '#/components/responses/CategoriaDelSistema'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /api/movimientos:
+    get:
+      tags: [Movimientos]
+      summary: Listado paginado y filtrado (FR-023 a FR-027, FR-038, FR-041)
+      description: |
+        Los filtros se aplican antes de paginar, sobre el total de movimientos del usuario,
+        no sobre la página visible. Orden fijo: fecha descendente, con el identificador
+        como desempate estable. FR-038, FR-041
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+        - name: desde
+          in: query
+          description: Inicio inclusivo. Sin `desde` ni `hasta`, el rango es el mes actual del usuario (FR-025, AC-25)
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          description: Fin inclusivo (AC-26)
+          schema: { type: string, format: date }
+        - name: categoriaId
+          in: query
+          description: Sin él, todas las categorías (FR-024, AC-24)
+          schema: { type: integer, format: int64 }
+        - name: monedaCodigo
+          in: query
+          description: Sin él, todas las monedas (FR-027, AC-45)
+          schema: { type: string, minLength: 3, maxLength: 3 }
+        - name: pagina
+          in: query
+          description: 1-based. Página de 50 movimientos (FR-038)
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Página del resultado, con el total de coincidencias. FR-038
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMovimientos' }
+        '400':
+          description: Rango de fechas invertido (`desde` posterior a `hasta`) o moneda inexistente
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      tags: [Movimientos]
+      summary: Registrar un gasto o un ingreso (FR-015 a FR-019, FR-044, FR-045)
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MovimientoCrearRequest' }
+      responses:
+        '201':
+          description: Movimiento registrado y asociado al usuario de la sesión. AC-15, AC-16, AC-08
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movimiento' }
+        '400':
+          description: |
+            Monto vacío, ≤ 0, con más decimales de los que admite su moneda o con más de 13
+            dígitos enteros (AC-18); sin categoría (AC-40); moneda fuera del catálogo
+            (AC-39); categoría de tipo distinto al movimiento (AC-10); nota de más de 120
+            caracteres (AC-52); fecha posterior a hoy (FR-045). No se crea nada. FR-022
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+
+  /api/movimientos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdRecurso'
+    get:
+      tags: [Movimientos]
+      summary: Consultar un movimiento propio
+      responses:
+        '200':
+          description: Movimiento del usuario de la sesión
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movimiento' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags: [Movimientos]
+      summary: Modificar un movimiento propio (FR-020)
+      description: |
+        Admite monto, moneda, categoría, fecha y nota. El tipo no es modificable (FR-044).
+        Cambiar la moneda recalcula los totales de ambas monedas (AC-47).
+        Si el `categoriaId` enviado es el que el movimiento ya tenía, se acepta aunque la
+        categoría esté dada de baja; una categoría **distinta** debe estar activa (FR-049).
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MovimientoActualizarRequest' }
+      responses:
+        '200':
+          description: Movimiento actualizado. AC-19, AC-20, AC-53
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Movimiento' }
+        '400':
+          $ref: '#/components/responses/ValidacionFallida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    delete:
+      tags: [Movimientos]
+      summary: Eliminar un movimiento propio (FR-021, FR-046)
+      description: La confirmación explícita previa es responsabilidad del cliente (FR-046, AC-21)
+      responses:
+        '204':
+          description: Movimiento eliminado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/OrigenRechazado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Gastos por categoría y balance, por moneda (FR-028 a FR-031, FR-033)
+      description: |
+        Todos los totales se agregan en la base sobre la totalidad de los movimientos que
+        cumplen el filtro, con independencia de la paginación del listado. Ningún total
+        mezcla monedas. FR-033, SC-007
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+        - name: desde
+          in: query
+          description: Inicio inclusivo; por defecto, el mes actual del usuario
+          schema: { type: string, format: date }
+        - name: hasta
+          in: query
+          description: Fin inclusivo (AC-29)
+          schema: { type: string, format: date }
+        - name: monedaCodigo
+          in: query
+          description: Sin él, todas las monedas (FR-031, AC-46)
+          schema: { type: string, minLength: 3, maxLength: 3 }
+      responses:
+        '200':
+          description: |
+            Totales del período. Sin movimientos en el período, todas las monedas del
+            catálogo en cero y la lista de gastos por categoría vacía; nunca un error.
+            AC-31, FR-034, FR-042
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '400':
+          description: Rango de fechas invertido o moneda inexistente
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /api/resumen:
+    get:
+      tags: [Dashboard]
+      summary: Resumen del mes actual por moneda (FR-032)
+      description: |
+        Total ingresado y total gastado del mes en curso, resuelto en la zona local del
+        usuario (FR-039). Coincide con `/api/dashboard` filtrado por el mes actual (AC-30).
+      parameters:
+        - $ref: '#/components/parameters/ZonaHorariaDelCliente'
+      responses:
+        '200':
+          description: Totales del mes actual, discriminados por moneda. AC-43
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resumen' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /health:
+    get:
+      tags: [Salud]
+      summary: Smoke check que no toca la base
+      security: []
+      responses:
+        '200':
+          description: La API responde
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+
+  /health/db:
+    get:
+      tags: [Salud]
+      summary: Smoke check de conectividad con MySQL
+      security: []
+      responses:
+        '200':
+          description: La base responde
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+        '503':
+          description: La base no responde
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+components:
+  securitySchemes:
+    sesionCookie:
+      type: apiKey
+      in: cookie
+      name: gg_sesion
+      description: |
+        Identificador opaco de sesión, respaldado por una fila en la base. Cerrar sesión
+        elimina esa fila, así que la cookie deja de servir aunque el cliente la conserve
+        (FR-005). Expira a las 24 h de inactividad, renovándose en cada operación (FR-036).
+        Se emite `HttpOnly`, `SameSite=Strict` y —fuera de desarrollo local— `Secure`, de modo
+        que no viaje por un canal sin cifrar ni en peticiones originadas por terceros
+        (FR-055, FR-056).
+
+  parameters:
+    IdRecurso:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    ZonaHorariaDelCliente:
+      name: X-Client-Timezone
+      in: header
+      required: false
+      description: |
+        Identificador IANA de la zona del navegador, p. ej. `America/Argentina/Buenos_Aires`.
+        Con él el servidor resuelve "hoy" y los límites del mes actual en la zona local del
+        usuario, no en la del servidor (FR-039). Ausente o irresoluble: UTC.
+      schema: { type: string, example: America/Argentina/Buenos_Aires }
+
+  responses:
+    NoAutenticado:
+      description: |
+        Sin sesión válida, o sesión vencida por 24 h de inactividad. La acción pendiente no
+        se ejecuta. AC-05, AC-36
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    NoEncontrado:
+      description: |
+        El recurso no existe **o** pertenece a otro usuario: ambas respuestas son idénticas
+        y no revelan cuál es el caso. El recurso ajeno queda sin cambios. FR-004, AC-07
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    OrigenRechazado:
+      description: |
+        La petición no proviene de la propia aplicación (`Origin` o `Sec-Fetch-Site` ajenos).
+        Se rechaza antes de tocar dato alguno, aunque la cookie de sesión sea válida.
+        FR-056
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    CategoriaDelSistema:
+      description: Las categorías predefinidas no se modifican ni se eliminan. AC-11, FR-006
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+    ValidacionFallida:
+      description: Rechazo de validación, con el motivo indicado. No se crea ni modifica nada. FR-022
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: RFC 9457
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail:
+          type: string
+          description: Motivo del rechazo, en lenguaje mostrable al usuario (FR-022)
+        errors:
+          type: object
+          description: Errores por campo, cuando aplica
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    TipoMovimiento:
+      type: string
+      enum: [gasto, ingreso]
+
+    CredencialesRequest:
+      type: object
+      required: [email, contrasena]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Se normaliza a minúsculas y sin espacios al borde antes de comparar (FR-040)
+        contrasena:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: No se normaliza; se compara tal cual se ingresó (FR-037, FR-040)
+
+    UsuarioResponse:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: integer, format: int64 }
+        email: { type: string, description: Email normalizado }
+
+    Moneda:
+      type: object
+      required: [codigo, nombreParaMostrar, decimales, esPredeterminada]
+      properties:
+        codigo: { type: string, minLength: 3, maxLength: 3, example: ARS }
+        nombreParaMostrar:
+          type: string
+          description: Nombre único y no ambiguo; es el que se muestra en listado, selector y filtros (FR-026)
+          example: Peso argentino
+        decimales:
+          type: integer
+          minimum: 0
+          maximum: 4
+          description: Decimales admitidos del monto en esta moneda (FR-011, FR-017)
+        esPredeterminada:
+          type: boolean
+          description: Exactamente una moneda del catálogo la tiene en `true` (FR-011, AC-48)
+
+    Categoria:
+      type: object
+      required: [id, nombre, tipo, esDelSistema, activa]
+      properties:
+        id: { type: integer, format: int64 }
+        nombre: { type: string, maxLength: 60 }
+        tipo: { $ref: '#/components/schemas/TipoMovimiento' }
+        esDelSistema:
+          type: boolean
+          description: Predefinida, no modificable ni eliminable (FR-006, AC-11)
+        activa:
+          type: boolean
+          description: Una categoría dada de baja no se ofrece, pero sigue nombrando y sumando sus movimientos (FR-009, AC-14)
+
+    CategoriaRequest:
+      type: object
+      required: [nombre, tipo]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60 }
+        tipo: { $ref: '#/components/schemas/TipoMovimiento' }
+
+    CategoriaRenombrarRequest:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60 }
+
+    Movimiento:
+      type: object
+      required: [id, tipo, monto, moneda, categoria, fecha]
+      properties:
+        id: { type: integer, format: int64 }
+        tipo:
+          $ref: '#/components/schemas/TipoMovimiento'
+        monto:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,4})?$'
+          description: Decimal exacto como string, con los decimales de su moneda (FR-017)
+          example: '1234.56'
+        moneda: { $ref: '#/components/schemas/Moneda' }
+        categoria: { $ref: '#/components/schemas/Categoria' }
+        fecha: { type: string, format: date, description: Fecha de calendario, sin hora ni zona (FR-039) }
+        nota:
+          type: [string, 'null']
+          maxLength: 120
+          description: Nota vacía o de solo espacios se devuelve como `null` (AC-51)
+
+    MovimientoCrearRequest:
+      type: object
+      required: [tipo, monto, categoriaId]
+      description: |
+        No admite `usuarioId`: el propietario sale de la sesión (FR-004, AC-08).
+        `fecha` y `monedaCodigo` son opcionales — omitirlos deja el camino de carga rápida
+        en dos campos, monto y categoría (Principio II, SC-004).
+      properties:
+        tipo:
+          allOf: [{ $ref: '#/components/schemas/TipoMovimiento' }]
+          description: El cliente propone `gasto` por defecto (FR-044)
+        monto:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,4})?$'
+          example: '1234.56'
+        monedaCodigo:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: Omitido, se usa la moneda predeterminada del catálogo (FR-014, AC-38)
+        categoriaId:
+          type: integer
+          format: int64
+          description: Obligatorio; debe ser visible, activa y del mismo tipo que el movimiento (FR-018, FR-044)
+        fecha:
+          type: string
+          format: date
+          description: Omitida, se usa hoy en la zona local del usuario (FR-016, AC-17). Futura, se rechaza (FR-045)
+        nota:
+          type: [string, 'null']
+          maxLength: 120
+
+    MovimientoActualizarRequest:
+      type: object
+      required: [monto, monedaCodigo, categoriaId, fecha]
+      description: El tipo no figura porque no es modificable (FR-020, FR-044)
+      properties:
+        monto:
+          type: string
+          pattern: '^\d{1,13}(\.\d{1,4})?$'
+        monedaCodigo: { type: string, minLength: 3, maxLength: 3 }
+        categoriaId: { type: integer, format: int64 }
+        fecha: { type: string, format: date }
+        nota:
+          type: [string, 'null']
+          maxLength: 120
+
+    PaginaDeMovimientos:
+      type: object
+      required: [items, pagina, tamanoPagina, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Movimiento' }
+          description: Hasta 50 movimientos, ordenados por fecha descendente con el id como desempate (FR-041)
+        pagina: { type: integer, minimum: 1 }
+        tamanoPagina: { type: integer, const: 50 }
+        total:
+          type: integer
+          description: Cantidad total de movimientos que cumplen el filtro, no de la página (FR-038)
+
+    TotalPorCategoria:
+      type: object
+      required: [categoriaId, categoriaNombre, monedaCodigo, total]
+      properties:
+        categoriaId: { type: integer, format: int64 }
+        categoriaNombre:
+          type: string
+          description: Se devuelve aunque la categoría esté dada de baja (AC-14)
+        monedaCodigo: { type: string }
+        total:
+          type: string
+          description: Suma de los gastos de esa categoría **en esa moneda** (FR-028, AC-41)
+
+    BalancePorMoneda:
+      type: object
+      required: [monedaCodigo, totalIngresos, totalGastos, balance]
+      properties:
+        monedaCodigo: { type: string }
+        totalIngresos: { type: string }
+        totalGastos: { type: string }
+        balance:
+          type: string
+          description: Ingresos menos gastos de esa misma moneda; nunca mezcla monedas (FR-029, FR-033)
+
+    Dashboard:
+      type: object
+      required: [desde, hasta, gastosPorCategoria, balancePorMoneda]
+      properties:
+        desde: { type: string, format: date }
+        hasta: { type: string, format: date }
+        gastosPorCategoria:
+          type: array
+          items: { $ref: '#/components/schemas/TotalPorCategoria' }
+        balancePorMoneda:
+          type: array
+          items: { $ref: '#/components/schemas/BalancePorMoneda' }
+          description: |
+            Solo las monedas con al menos un movimiento en el filtro vigente; si ninguna
+            tiene, todas las del catálogo en cero (FR-042, AC-31)
+
+    Resumen:
+      type: object
+      required: [desde, hasta, totalesPorMoneda]
+      properties:
+        desde: { type: string, format: date, description: Primer día del mes actual del usuario }
+        hasta: { type: string, format: date, description: Último día del mes actual del usuario }
+        totalesPorMoneda:
+          type: array
+          items: { $ref: '#/components/schemas/BalancePorMoneda' }
